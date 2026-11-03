@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
 
 # Operations Runbook
 
@@ -192,6 +192,30 @@ data pruning, commit/push or remote wiki publication is implied.
 
 ## Recovery
 
+### Local readiness recovery in progress
+
+The approved follow-through is local-only, retaining all source-supported
+historical scopes and current freshness. See the ordered
+[capacity/recovery/lineage/soak gates](IMPLEMENTATION_PLAN#local-readiness-follow-through).
+Run `make stack-capacity` before expanding roles; the current VM cannot admit
+the default acquisition or analytics expansion. Do not resize Docker, lower
+search heap, delete backups or requeue the three uncapped historical failures
+to bypass this result.
+
+An exact, checksummed before-image census covers all 3,047 unproven legislation
+rows. Bounded live retrieval exposed and fixed a shared member-name alias
+round-trip failure; all eleven representative identities then retrieved valid
+complete detail assessments. Twelve candidates have passed isolated acquisition
+staging under the actual operations-container limit. No serving rows or failed
+job statuses have changed. The stage is not a full-history/freshness certificate,
+and must pass projection comparison, preservation/conflict checks and conditional
+write/rollback gates before serving repair.
+
+The requested 24-hour/5-requests-per-second acceptance has **not** run. A single
+Mac cannot provide independent-host failover; its on-host backups do not prove
+off-host disaster recovery. Keep these limitations visible rather than converting
+a smoke test or local restart into a production acceptance result.
+
 Before requeueing exhausted jobs, create a timestamped ledger backup:
 
 ```sh
@@ -378,7 +402,7 @@ Follow the [ordered rollout](IMPLEMENTATION_PLAN#ordered-graph-repair-rollout).
 ### Bounded Live Schema and Source Repair
 
 This is a separately approved operation, not part of the staging command.
-The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/scripts/repair_graph_sources.py) exposes only
+The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/scripts/repair_graph_sources.py) exposes only
 `prepare`, `apply` and `rollback`; it cannot publish graph pointers.
 
 ```bash
@@ -440,7 +464,7 @@ No live source rollback, index recreation, worker restart, commit or push occurr
 
 ### Sealed Voting-Only Graph Promotion
 
-The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/scripts/promote_voting_graph.py) is distinct from ordinary
+The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/scripts/promote_voting_graph.py) is distinct from ordinary
 graph builds. Its `stage`, `accept`, `publish` and `rollback` operations are
 restricted to the gate-one voting candidate and the successfully applied
 gate-two source repair. Keep the worker hold in effect throughout.
@@ -583,7 +607,7 @@ replica availability or a production recovery certificate.
 
 ## Controlled Pipeline Acceptance
 
-The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/.github/workflows/contracts.yml) runs explicitly
+The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/.github/workflows/contracts.yml) runs explicitly
 selected synthetic suites against disposable Elasticsearch 9.3.1 and Redis 7.
 It does not run the broader integration directory, which includes upstream API
 tests. Never point these suites at production or an existing source-data cluster.

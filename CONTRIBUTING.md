@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/33f13b31ba75ec6af5d8ff606b83d8e47d4e8605/documentation/CONTRIBUTING.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/ffde72899bc82f0c0e4e643c67bff4dd97ce7ea1/documentation/CONTRIBUTING.md). Edit the repository source, not this wiki copy.
 
 # Maintaining documentation and preparing the wiki
 
@@ -10,11 +10,6 @@ Edit repository documentation. Do not independently edit the wiki or generated
 reference pages. The wiki is a reproducible publication copy with rewritten
 links and its own navigation.
 
-Use the [engineering improvement plan](IMPLEMENTATION_PLAN) for cross-solution
-scope, sequencing and current-versus-target decisions. Update its finding status
-with test/migration evidence when implementing related changes; historical
-feature checklists are not completion evidence.
-
 | Content | Edit here |
 |---|---|
 | Architecture and explanations | Markdown chapters under `documentation` |
@@ -22,7 +17,7 @@ feature checklists are not completion evidence.
 | Symbol signatures and field types | Python/TypeScript source, then regenerate |
 | Search field types and analysis | Mapping definitions and owning store code, then update the indexing chapter |
 | Upstream endpoint behavior | Runtime endpoint specs; original snapshots remain provenance |
-| Wiki navigation/link conversion | [Documentation builder](https://github.com/hbeychaner/usa-congress-monitor/blob/33f13b31ba75ec6af5d8ff606b83d8e47d4e8605/tools/build_documentation.py) |
+| Wiki navigation/link conversion | [Documentation builder](https://github.com/hbeychaner/usa-congress-monitor/blob/ffde72899bc82f0c0e4e643c67bff4dd97ce7ea1/tools/build_documentation.py) |
 
 ## Regenerate and validate
 
@@ -120,6 +115,15 @@ The ignored `documentation/wiki` directory contains:
 - `_Footer.md`: canonical-source reminder;
 - flat page filenames such as `reference-indexing.md` and `guides-ingestion.md`;
 - source-reference pages per package and a rendered Mermaid atlas.
+
+The wiki publishes current implementation and operating reference only: the
+documentation home, architecture, runbook, maintenance guide, and chapters under
+`guides/` and `reference/`. Root-level plans, incident reports and other internal
+records are not published. Keep their repository copies for provenance.
+Repository-only historical sections inside an otherwise current chapter use
+paired `<!-- wiki:repository-only:start -->` and
+`<!-- wiki:repository-only:end -->` markers on their own lines. The builder
+omits those sections from the wiki and rejects unmatched or nested markers.
 
 Internal chapter links become wiki page links. Source, diagram, mapping,
 upstream snapshot and other non-wiki links become absolute GitHub repository

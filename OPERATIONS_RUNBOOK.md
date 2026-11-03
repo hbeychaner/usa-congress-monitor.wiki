@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/33f13b31ba75ec6af5d8ff606b83d8e47d4e8605/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/ffde72899bc82f0c0e4e643c67bff4dd97ce7ea1/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
 
 # Operations Runbook
 
@@ -126,105 +126,9 @@ Use `make up`, `make stack-status`, and `make health-check` afterward. The old
 native targets now fail with this migration guidance; no agent is uninstalled
 or service switched by an ordinary startup/test run.
 
-## Controlled cutover acceptance
-
-**2026-11-03, approved controlled scope:** old checkout-owned API/Vite processes
-and all four native launchd registrations/19 original worker identities were
-retired after drain/backup. Native plist backups remain under the user's
-LaunchAgents directory. Compose now owns API/UI, one concurrency-one
-index/maintenance worker and the retained search/broker/Redis services.
-Acquisition, analytics publication, Beat and automatic retention scheduling
-remain disabled. This is not a full unattended-production release.
-
-Before startup, offline broker/Redis volume snapshots and a complete
-198,359-file data backup were made. All 99,044 archive SQLite databases and the
-628,077-row job ledger passed backup integrity checks. No active/queued/retrying
-jobs or broker messages required migration. Redis restored 41 streams with
-zero pending deliveries. The three historical connection-refused ingest failures
-remain failed and explicitly **acquisition deferred**; they were not relabeled,
-requeued or hidden by the otherwise-healthy status.
-
-Scoped acceptance includes five actual production API/worker/frontend image
-and broker/restart tests, 93 isolated real-store pipeline/publication/recovery
-cases (including an actual 8 MiB server-limit rejection), 593 configured Python
-regressions, the focused documentation/deployment checks, 67 frontend tests,
-42 mocked browser cases and two desktop/narrow checks against the actual managed
-UI/API. The production frontend builds; its existing large-chunk warning remains
-an optimization concern, not a failed build.
-
-To repeat the opt-in voting check against an **already-running managed UI**,
-run from `frontend/app`, using the expected member/version from its sealed
-promotion plan and a new external evidence destination:
-
-```bash
-BROWSER_EXTERNAL_SERVER=1 BROWSER_BASE_URL=http://localhost:5173 \
-GRAPH_VOTING_ACCEPTANCE_MEMBER=MEMBER_FROM_PROMOTION_PLAN \
-GRAPH_VOTING_ACCEPTANCE_VERSION=VERSION_FROM_PROMOTION_PLAN \
-PLAYWRIGHT_JSON_OUTPUT_NAME=/absolute/new/evidence/managed-browser.json \
-npm run test:browser -- live-voting.spec.ts --reporter=list,json
-```
-
-`BROWSER_EXTERNAL_SERVER=1` suppresses the test-owned build/preview server;
-the existing UI must already point at the intended API. `BROWSER_API_BASE_URL`
-configures only the test-owned server, not a running Compose frontend. Default
-mocked browser tests still build/use their isolated preview.
-
-Backups, retirement receipts, sealed preservation checks and test/browser reports
-persist in the operator's external `gate4-cutover-v1` evidence directory; they
-are not repository data or portable backup locations. The source-repair and
-voting-publication seals remain the authority for exact source/graph comparisons.
-The retained cluster UUID, all 12,621 scoped source bodies/versions, all
-1,148,223 original graph documents (with the intended promoted pointer), and
-116,450 staged edge bodies/versions were reverified after the actual Compose
-restart. Graph mappings, aliases and sibling pointers remain unchanged.
-Elasticsearch indexing counters reset at restart; compare a new post-restart
-baseline rather than interpreting zero as lost records or requiring the old
-118,275 counter value. The new graph index baseline is zero indexes, failures
-and deletes; exact sealed document comparisons, not that reset counter, prove
-preservation. All six managed containers had zero OOM events/kills and restarts
-at closeout. Initial Redis sizing failure occurred before this accepted runtime.
-
-Remaining limits: collaboration/topic lineage/scope remain unknown, topic
-publication is not certified, historical/freshness coverage is not globally
-complete, and 3,047 legacy hydration rows still lack proof. Yellow replica health
-does not certify durability. No full-load, Mac wake/engine-start, cloud cutover,
-data pruning, commit/push or remote wiki publication is implied.
 
 ## Recovery
 
-### Local readiness recovery in progress
-
-The approved follow-through is local-only, retaining all source-supported
-historical scopes and current freshness. See the ordered
-[capacity/recovery/lineage/soak gates](IMPLEMENTATION_PLAN#local-readiness-follow-through).
-Run `make stack-capacity` before expanding roles; the current VM cannot admit
-the default acquisition or analytics expansion. Do not resize Docker, lower
-search heap, delete backups or requeue the three uncapped historical failures
-to bypass this result.
-
-An exact, checksummed before-image census covers all 3,047 unproven legislation
-rows. Bounded live retrieval exposed and fixed a shared member-name alias
-round-trip failure; all eleven representative identities then retrieved valid
-complete detail assessments. Twelve candidates have passed isolated acquisition
-staging under the actual operations-container limit. No serving rows or failed
-job statuses have changed. The stage is not a full-history/freshness certificate,
-and must pass projection comparison, preservation/conflict checks and conditional
-write/rollback gates before serving repair.
-The expanded stage stopped at 27 candidates on legitimate withdrawn/rejoined
-co-sponsor history. The corrected producer now verifies the exact failure's
-70 episodes/67 active and 111 subject rows, including one policy area. Preserve
-the v1 archive for comparison; stricter v2 retrieval refetches all frozen
-identities rather than declaring older count evidence newly certified.
-V2 subsequently stopped at15 candidates on grouped related-bill counts.
-S.J.Res.106 has two relationships to one bill, repeated intact across
-page-size-one offsets. Count distinct nested links once, retain the separate
-top-level record count, and refetch v3 proof; neither prior archive is silently
-recertified. Missing relationship lists or contradictory metadata remain gates.
-
-The requested 24-hour/5-requests-per-second acceptance has **not** run. A single
-Mac cannot provide independent-host failover; its on-host backups do not prove
-off-host disaster recovery. Keep these limitations visible rather than converting
-a smoke test or local restart into a production acceptance result.
 
 Before requeueing exhausted jobs, create a timestamped ledger backup:
 
@@ -407,12 +311,11 @@ This does not certify replica durability, current upstream freshness or a live
 restore. Before any separately approved live repair, revalidate captured
 document versions, aliases, pointers, backups and resource budgets.
 Additive mapping fields cannot simply be removed for rollback.
-Follow the [ordered rollout](IMPLEMENTATION_PLAN#ordered-graph-repair-rollout).
 
 ### Bounded Live Schema and Source Repair
 
 This is a separately approved operation, not part of the staging command.
-The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/33f13b31ba75ec6af5d8ff606b83d8e47d4e8605/scripts/repair_graph_sources.py) exposes only
+The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/ffde72899bc82f0c0e4e643c67bff4dd97ce7ea1/scripts/repair_graph_sources.py) exposes only
 `prepare`, `apply` and `rollback`; it cannot publish graph pointers.
 
 ```bash
@@ -461,20 +364,10 @@ the isolated restore proves raw source/schema reconstruction, not replica,
 alias-cutover or power-loss durability. Yellow health with available primaries
 does not certify replica protection.
 
-On 2026-11-03 UTC, approved gate two completed: all 1,148,223 historical graph
-documents were backed up and restore-tested, the eight mapping paths were
-added, and exactly 1,824 Congress 114 sources were repaired (1,322 House/502
-Senate). All 12,621 scoped bodies match the approved result and the other 10,797
-source versions are unchanged. Full graph body/version verification passed;
-graph document writes, pointer changes, alias changes, index failures and deletes
-were zero. Total application index operations were exactly 1,824. The successful
-`repair-applied.json` binds the sealed plan and all per-write receipts.
-At gate-two closeout, original pointers were unchanged; voting publication followed at gate three.
-No live source rollback, index recreation, worker restart, commit or push occurred.
 
 ### Sealed Voting-Only Graph Promotion
 
-The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/33f13b31ba75ec6af5d8ff606b83d8e47d4e8605/scripts/promote_voting_graph.py) is distinct from ordinary
+The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/ffde72899bc82f0c0e4e643c67bff4dd97ce7ea1/scripts/promote_voting_graph.py) is distinct from ordinary
 graph builds. Its `stage`, `accept`, `publish` and `rollback` operations are
 restricted to the gate-one voting candidate and the successfully applied
 gate-two source repair. Keep the worker hold in effect throughout.
@@ -547,77 +440,10 @@ CAS-restores the exact original raw source. Both old and candidate edges remain;
 there is no pruning, source rollback, alias cutover or worker restart.
 Repeat the real API/browser check without pointer pinning after publication.
 
-On 2026-11-03 UTC, approved voting promotion completed. The new version is
-`20261103T091601Z-4b9d26b3167844a790a5f1aded61143f`: **116,450 edges** over
-Congresses **113-119**, including **48,655** with searchable Congress 114 evidence.
-All **1,148,223** original physical graph documents were checked; historical
-edge bodies/versions and sibling pointers are unchanged, with only the exact
-voting pointer replacement permitted. All 12,621 repaired/unaffected source
-bodies and versions still match gate-two receipts. The physical graph count
-is **1,264,673**. Real API/desktop/narrow checks passed before and after
-publication, and topic analysis remains explicitly unknown.
-
-The measured gate-three write delta is **116,451 successful indexes**
-(116,450 new edges plus one voting pointer), **zero failures and zero deletes**;
-cumulative application counters including source repair are **118,275/0/0**.
-No live rollback, pruning, alias changes, worker restart or additional signal
-publication occurred. Preserve the staged document receipts, measured browser
-reports, raw pointer receipt and `voting-promoted.json` outside the repository.
-
-### Temporary Live-Inventory Hold
-
-Graph preflight blocks writes/publication on incompatible mappings. Gate two
-installed the eight missing paths, including `shared_topics`, and repaired the
-1,824 unlinked Congress 114 sources after numeric ICPSR normalization.
-Approved voting publication records Congress 113-119 scope. Unchanged
-collaboration/topic pointers still lack recorded Congress scope; the topic
-pointer also lacks verified model lineage. Mapping compatibility/source repair
-alone does not publish a graph. Empty sponsorship/vote-position bridges are unused
-by current builders and do not justify a backfill.
-See [graph rollout gates](guides-analytics#schema-and-source-coverage-gates).
-
-Hydration hardening is implemented and tested, **not deployed by resuming these
-workers**. Legacy root labels are not versioned proof; the updated bill read
-boundary reports them unknown. Of 151,993 unlabeled records, 148,946 carry
-BILLSTATUS provenance and 3,047 have no source-metadata provenance. All 3,047
-have URL pointers, but none have mapped reference IDs/source-update timestamps.
-Twenty bounded samples had no matching bill identity in their read-only retained
-Congress library archives; this does not establish absence from all recovery
-sources or describe every record's richness. Do not blanket-fill labels, erase
-records or queue mass hydration. Assess supported historical scope and recover
-evidence before an explicitly approved bounded repair.
-See [hydration semantics](guides-ingestion#bill-hydration-evidence).
-
-On 2026-11-03 UTC, the operator approved suspending all four legacy worker/Beat
-service trees (19 processes) before starting only the existing `es-local-dev`
-container with its retained Elasticsearch data volume. Search is online;
-workers and Beat remain suspended for review. No registrations were removed,
-restart policy changed or aliases moved. At that initial inventory no mappings
-or documents were changed; the separately approved gate-two changes above are
-the only subsequent live repair. The original inventory found all 21 declared families, seven missing graph field
-paths, empty sponsorship/vote-position bridges and uncertified hydration/freshness
-coverage. See [R03 evidence](IMPLEMENTATION_PLAN#r03).
-
-This SIGSTOP hold is temporary, not a native-service retirement or a durable
-maintenance mode. Logout, reboot or supervision changes can replace processes.
-The session suspension report records service roots, exact PIDs, start times
-and whether this operation suspended each process. Do not send SIGCONT to stale
-PIDs, resume workers or switch managed stacks without explicit approval.
-Long holds can expire broker connections/heartbeats; inspect durable jobs,
-leases and queues before deciding how to resume or recover.
-Paused workers may also have older application code loaded; resuming them does
-not reload the recent changes. Prefer an explicitly approved managed restart.
-Use the [preserved-registration migration](#retiring-native-agents) for an
-approved permanent transition, not automatic cleanup of these paused services.
-
-The existing search container has `restart=no`, unlike the revised Compose
-specification. It was started without recreation or policy changes; do not assume
-it will restart with Docker. Yellow cluster health also does not establish
-replica availability or a production recovery certificate.
 
 ## Controlled Pipeline Acceptance
 
-The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/33f13b31ba75ec6af5d8ff606b83d8e47d4e8605/.github/workflows/contracts.yml) runs explicitly
+The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/ffde72899bc82f0c0e4e643c67bff4dd97ce7ea1/.github/workflows/contracts.yml) runs explicitly
 selected synthetic suites against disposable Elasticsearch 9.3.1 and Redis 7.
 It does not run the broader integration directory, which includes upstream API
 tests. Never point these suites at production or an existing source-data cluster.
@@ -723,18 +549,9 @@ backup/restore drill remain outside this gate.
 Durable admission/retry/cancellation/recovery is separately checked by existing
 SQLite-backed unit tests in the same workflow. Production alias cutover/rollback,
 image/resource/queue-routing release smoke (below), full restore, and
-sustained-operation acceptance remain separate [R11](IMPLEMENTATION_PLAN#r11)
-gates. No deployment is authorized by passing this suite alone.
+sustained-operation acceptance remain separate checks. No deployment is
+authorized by passing this suite alone.
 
-The bounded handoff comparison uses the same 100 synthetic bills, 25-document
-bulks, real normalization (warmed before timing), SQLite archive and isolated
-Elasticsearch/Redis fixtures. Both paths preserve all 100 records. One local run
-measured stream/archive fallback at 0.249/0.214 seconds and retained Redis memory
-at 19,660/1,016 bytes respectively. The archive path still creates an empty
-consumer group; it is **not a Redis-free implementation**. This small serial
-fixture does not establish backpressure, large-corpus memory, concurrent-reader,
-mid-write crash or shared-rate-limit equivalence. Keep Redis Streams and the
-existing recovery boundaries; transport removal is not justified by this result.
 
 ## Release Image and Routing Acceptance
 

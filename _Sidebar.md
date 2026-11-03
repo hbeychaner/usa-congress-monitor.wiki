@@ -2,8 +2,6 @@
 
 [Home](Home)
 
-- [Engineering improvement plan](IMPLEMENTATION_PLAN)
-
 ### Understand
 - [Architecture](architecture)
 - [Visual atlas](reference-visuals)

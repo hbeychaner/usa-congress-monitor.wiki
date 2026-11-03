@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
 
 # Operations Runbook
 
@@ -378,7 +378,7 @@ Follow the [ordered rollout](IMPLEMENTATION_PLAN#ordered-graph-repair-rollout).
 ### Bounded Live Schema and Source Repair
 
 This is a separately approved operation, not part of the staging command.
-The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/scripts/repair_graph_sources.py) exposes only
+The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/scripts/repair_graph_sources.py) exposes only
 `prepare`, `apply` and `rollback`; it cannot publish graph pointers.
 
 ```bash
@@ -440,7 +440,7 @@ No live source rollback, index recreation, worker restart, commit or push occurr
 
 ### Sealed Voting-Only Graph Promotion
 
-The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/scripts/promote_voting_graph.py) is distinct from ordinary
+The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/scripts/promote_voting_graph.py) is distinct from ordinary
 graph builds. Its `stage`, `accept`, `publish` and `rollback` operations are
 restricted to the gate-one voting candidate and the successfully applied
 gate-two source repair. Keep the worker hold in effect throughout.
@@ -583,7 +583,7 @@ replica availability or a production recovery certificate.
 
 ## Controlled Pipeline Acceptance
 
-The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/.github/workflows/contracts.yml) runs explicitly
+The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/.github/workflows/contracts.yml) runs explicitly
 selected synthetic suites against disposable Elasticsearch 9.3.1 and Redis 7.
 It does not run the broader integration directory, which includes upstream API
 tests. Never point these suites at production or an existing source-data cluster.

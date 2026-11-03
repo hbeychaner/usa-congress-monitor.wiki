@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/documentation/guides/configuration-and-deployment.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/documentation/guides/configuration-and-deployment.md). Edit the repository source, not this wiki copy.
 
 # Configuration, development, and deployment
 
@@ -20,19 +20,19 @@ make es-api-key
 ```
 
 `make local` initializes local environment files through
-[bootstrap_env.py](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/scripts/bootstrap_env.py) and starts infrastructure.
+[bootstrap_env.py](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/scripts/bootstrap_env.py) and starts infrastructure.
 `make es-api-key` creates the local application search credential.
 Avoid running either against a deployment you do not own.
 
 ## Settings ownership
 
-[AppConfig and section definitions](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/cdm/config/app_config.py) are the
+[AppConfig and section definitions](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/cdm/config/app_config.py) are the
 source for current typed defaults. Settings sections use `pydantic-settings`
 and read the root `.env` and `elastic-start-local/.env`, ignoring unrelated
 keys. Environment variables override dotenv values. With the declared file
 sequence, the later dotenv file takes precedence when a value exists in both.
-[get_config](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/cdm/config/__init__.py) exposes the cached application config;
-[Container](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/cdm/container.py) wires collaborators from it.
+[get_config](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/cdm/config/__init__.py) exposes the cached application config;
+[Container](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/cdm/container.py) wires collaborators from it.
 
 Field names map to uppercase environment names without a per-section prefix,
 except where an explicit validation alias is declared. For example,
@@ -122,7 +122,7 @@ not fit this measured budget. Do not enable it without a separate capacity plan.
 `ANALYTICS_CPUS` and `REDIS_MEMORY` are explicit overrides; do not lower search
 heap or discard retained state just to force the stack into memory.
 
-[stack.sh](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/scripts/stack.sh) is only a compatibility delegator and
+[stack.sh](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/scripts/stack.sh) is only a compatibility delegator and
 read-only legacy-registration guard. No shell helper spawns detached processes
 or stops processes by a command-name match. Compose owns application containers;
 Docker Desktop must be running on macOS. Restart policies do not wake a sleeping
@@ -140,7 +140,7 @@ make beat
 ```
 
 Run each in its own terminal/process manager. Inspect the
-[Makefile](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/Makefile) for queue, pool, concurrency and worker names.
+[Makefile](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/Makefile) for queue, pool, concurrency and worker names.
 Configured Celery concurrency is not the same as the active-ingest-job bound.
 
 ### Full-stack development Compose
@@ -151,7 +151,7 @@ make stack-logs
 make stack-down
 ```
 
-[docker-compose.fullstack.yml](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/docker-compose.fullstack.yml) defines API,
+[docker-compose.fullstack.yml](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/docker-compose.fullstack.yml) defines API,
 frontend and profiled operations/acquisition/indexing/maintenance/analytics/
 Beat services, on top of the local infrastructure stack. Only the controlled
 profile starts by default. A shared YAML anchor owns Python
@@ -215,7 +215,7 @@ No live application is required to build the static source reference.
 
 ## Google Cloud
 
-The [Terraform root](https://github.com/hbeychaner/usa-congress-monitor/tree/62c298e7dac69a2d6f02cbcb014289d65b20420a/infra/terraform) provisions:
+The [Terraform root](https://github.com/hbeychaner/usa-congress-monitor/tree/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/infra/terraform) provisions:
 
 - private network and subnet;
 - Artifact Registry and Secret Manager resources;
@@ -225,11 +225,11 @@ The [Terraform root](https://github.com/hbeychaner/usa-congress-monitor/tree/62c
 - HTTPS load balancing, path routing, managed certificate and IAP access.
 
 The [deployment diagram](reference-visuals#deployment) shows the process
-and persistence boundaries. The [load balancer](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/infra/terraform/modules/apps/load_balancer.tf)
+and persistence boundaries. The [load balancer](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/infra/terraform/modules/apps/load_balancer.tf)
 sends `/api/*`, `/health`, `/docs`, `/redoc` and `/openapi.json` to the API;
 other requests go to the frontend. HTTP redirects to HTTPS.
 
-The [Cloud Run configuration](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/infra/terraform/modules/apps/cloud_run.tf)
+The [Cloud Run configuration](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/infra/terraform/modules/apps/cloud_run.tf)
 limits ingress to internal/load-balancer traffic and gives the API private
 VPC access to worker/search services. IAP is enabled on load-balancer backends;
 do not infer standalone application authentication for a different deployment.
@@ -243,15 +243,15 @@ do not infer standalone application authentication for a different deployment.
    never a tracked file.
 4. Provision the registry/APIs needed for image publishing.
 5. Build and push production images with
-   [build_push.sh](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/deploy/gcp/build_push.sh).
+   [build_push.sh](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/deploy/gcp/build_push.sh).
 6. Apply the remaining Terraform resources and wait for startup/health checks.
 7. Set the domain's A record to the load-balancer IP and wait for certificate
    provisioning.
 8. Verify authenticated frontend/API access, workers, ledger, queues, aliases,
    and representative reads and writes before admitting historical traffic.
 
-See the [root deployment instructions](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/README.md#deploying-to-google-cloud)
-and [example variables](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/infra/terraform/terraform.tfvars.example) for the
+See the [root deployment instructions](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/README.md#deploying-to-google-cloud)
+and [example variables](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/infra/terraform/terraform.tfvars.example) for the
 actual commands and inputs. Provisioning is not performed by documentation
 generation.
 

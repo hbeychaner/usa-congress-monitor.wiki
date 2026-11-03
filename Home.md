@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/documentation/README.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/documentation/README.md). Edit the repository source, not this wiki copy.
 
 # Congress Tracker documentation
 
@@ -38,7 +38,7 @@ production certification.
 - **Data investigator:** data structures -> indexing -> analytics -> source
   symbols for the relevant package. A diagram edge is a logical identifier
   reference, not a database-enforced foreign key.
-- **Operator:** root [quick start](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/README.md#quick-start) -> configuration
+- **Operator:** root [quick start](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/README.md#quick-start) -> configuration
   and deployment -> ingestion -> operations runbook.
 - **Contributor:** architecture -> subsystem guide -> exact source declaration ->
   related tests -> [improvement roadmap](IMPLEMENTATION_PLAN) ->
@@ -69,21 +69,21 @@ before drawing conclusions about missing records.
 
 | Reference | Status |
 |---|---|
-| [Mapping definitions](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/documentation/opensearch_mappings.yaml) | Executable mapping input, despite the historical filename |
-| [Generated endpoint specifications](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/documentation/generated_endpoint_specs.json) | Captured endpoint catalogue; runtime specs live in [source](https://github.com/hbeychaner/usa-congress-monitor/tree/62c298e7dac69a2d6f02cbcb014289d65b20420a/cdm/data_collection/specs) |
-| [Original upstream endpoint docs](https://github.com/hbeychaner/usa-congress-monitor/tree/62c298e7dac69a2d6f02cbcb014289d65b20420a/documentation/original) | Upstream reference snapshots, not application API documentation |
-| [Original OpenAPI JSON](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/documentation/original/swagger.json) / [YAML](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/documentation/original/swagger.yaml) | Congress.gov snapshots, not FastAPI's `/openapi.json` |
-| [Spec comparison report](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/documentation/specs_swagger_report.json) | Historical comparison artifact |
+| [Mapping definitions](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/documentation/opensearch_mappings.yaml) | Executable mapping input, despite the historical filename |
+| [Generated endpoint specifications](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/documentation/generated_endpoint_specs.json) | Captured endpoint catalogue; runtime specs live in [source](https://github.com/hbeychaner/usa-congress-monitor/tree/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/cdm/data_collection/specs) |
+| [Original upstream endpoint docs](https://github.com/hbeychaner/usa-congress-monitor/tree/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/documentation/original) | Upstream reference snapshots, not application API documentation |
+| [Original OpenAPI JSON](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/documentation/original/swagger.json) / [YAML](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/documentation/original/swagger.yaml) | Congress.gov snapshots, not FastAPI's `/openapi.json` |
+| [Spec comparison report](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/documentation/specs_swagger_report.json) | Historical comparison artifact |
 | [September failure reconciliation](FAILURE_RECONCILIATION_2026-09-07) | Dated incident report, not current operating instructions |
-| [Frontend style guide](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/frontend/STYLE_GUIDE.md) | UI design conventions |
-| [Frontend implementation plan](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/frontend/WEB_APP_IMPLEMENTATION_PLAN.md) | Historical planning context; source and current reference take precedence |
+| [Frontend style guide](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/frontend/STYLE_GUIDE.md) | UI design conventions |
+| [Frontend implementation plan](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/frontend/WEB_APP_IMPLEMENTATION_PLAN.md) | Historical planning context; source and current reference take precedence |
 
 ## Visuals and wiki
 
 The [visual atlas](reference-visuals) embeds Mermaid diagrams for rendering
 on GitHub and in the wiki. Editable `.mmd` files remain in
-[https://github.com/hbeychaner/usa-congress-monitor/tree/62c298e7dac69a2d6f02cbcb014289d65b20420a/documentation/diagrams](https://github.com/hbeychaner/usa-congress-monitor/tree/62c298e7dac69a2d6f02cbcb014289d65b20420a/documentation/diagrams); the worker C4 container view remains at the repository
-[root](https://github.com/hbeychaner/usa-congress-monitor/blob/62c298e7dac69a2d6f02cbcb014289d65b20420a/worker-architecture.mmd) for existing links.
+[https://github.com/hbeychaner/usa-congress-monitor/tree/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/documentation/diagrams](https://github.com/hbeychaner/usa-congress-monitor/tree/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/documentation/diagrams); the worker C4 container view remains at the repository
+[root](https://github.com/hbeychaner/usa-congress-monitor/blob/8806c1a3188e2164e4953a75a8a3aaeb83e8aa32/worker-architecture.mmd) for existing links.
 
 To regenerate references and prepare a local, unpublished wiki:
 

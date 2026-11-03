@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/documentation/IMPLEMENTATION_PLAN.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/documentation/IMPLEMENTATION_PLAN.md). Edit the repository source, not this wiki copy.
 
 # Engineering improvement plan
 
@@ -14,7 +14,7 @@ below. This is not a production health or data-completeness certification.
 
 [Documentation home](Home) | [Current architecture](architecture) |
 [Data/indexing behavior](reference-indexing) |
-[Original frontend requirements](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/frontend/WEB_APP_IMPLEMENTATION_PLAN.md)
+[Original frontend requirements](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/frontend/WEB_APP_IMPLEMENTATION_PLAN.md)
 
 ## Local readiness follow-through
 
@@ -67,6 +67,20 @@ Work proceeds in this order:
    and text downloads. Atomic progress receipts and the SQLite archive support
    resume. This experiment neither indexes serving rows nor changes ledger
    statuses, schedules, aliases or analysis pointers.
+
+   The expanded v1 stage preserved **27 candidates**, then correctly stopped:
+   Congress 103 S.11 contains a member who withdrew and later rejoined.
+   Member URL alone was not a co-sponsorship-episode identity. Actual pagination
+   reports **70 episodes, 67 active**, and its subjects count is **111 rows:
+   110 legislative subjects plus one policy area**. Retrieval now preserves
+   date-distinguished episodes, validates active/overall counts separately and
+   counts policy area once. Contradictory same-episode records still fail.
+   Offline regressions and the exact live bill verify the complete corrected
+   proof; a source count mismatch remains partial, never forced complete.
+   Existing proof stays readable, but the stricter v2 acquisition stage must
+   refetch the frozen identities rather than silently reusing v1 certification.
+   All 3,047 serving sequence/primary terms remained unchanged; the three
+   original failed jobs and absent topic publication were preserved.
 
    Next: finish and verify this acquisition stage, account explicitly for every
    unresolved identity, compare complete projections in a bounded shadow target,
@@ -236,14 +250,14 @@ created by this assessment.
 <a id="r01"></a>
 ### R01 - Self-contained images and tested runtime capabilities
 
-**Verified:** [Dockerfile.prod](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/Dockerfile.prod#L11) copies project metadata,
+**Verified:** [Dockerfile.prod](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/Dockerfile.prod#L11) copies project metadata,
 `cdm` and `scripts`, but not the YAML resource used by the
-[mapping loader](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/store/index_manager.py#L35).
-The GCP [worker Compose configuration](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/deploy/gcp/docker-compose.worker.yml#L35)
+[mapping loader](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/store/index_manager.py#L35).
+The GCP [worker Compose configuration](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/deploy/gcp/docker-compose.worker.yml#L35)
 defines consumers for ingest and index, whereas the
-[dispatcher](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/workers/dispatch.py#L27) also routes GovInfo work to bulk
+[dispatcher](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/workers/dispatch.py#L27) also routes GovInfo work to bulk
 and maintenance tasks require their configured consumer.
-The [Cloud Run configuration](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/infra/terraform/modules/apps/cloud_run.tf#L16)
+The [Cloud Run configuration](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/infra/terraform/modules/apps/cloud_run.tf#L16)
 permits multiple API instances without mounting the worker's local state.
 
 **Impact:** a source checkout can work while its production image cannot load
@@ -271,12 +285,12 @@ explicit. Do not treat Terraform syntax validation as application acceptance.
 <a id="r02"></a>
 ### R02 - One destination and canonical projection policy
 
-**Verified:** [IndexJobRunner](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/workers/index_runner.py#L91) warns and
+**Verified:** [IndexJobRunner](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/workers/index_runner.py#L91) warns and
 falls back to the live write alias when an explicit target is missing.
-[ArchiveReplayer](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/workers/index_runner.py#L25) instead passes the
-payload's target through unchanged. [Reconciliation](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/ingest/reconciliation.py#L184)
+[ArchiveReplayer](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/workers/index_runner.py#L25) instead passes the
+payload's target through unchanged. [Reconciliation](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/ingest/reconciliation.py#L184)
 writes both bill and bill-text records with `replace=True`; that
-[bulk branch](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/store/opensearch.py#L126) bypasses the normal bill-text
+[bulk branch](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/store/opensearch.py#L126) bypasses the normal bill-text
 parent merge.
 
 **Impact:** a replay can write somewhere other than intended, and two replay
@@ -301,10 +315,10 @@ raw-child storage only as a separately named, non-serving mode.
 <a id="r03"></a>
 ### R03 - Explicit authority, removals, identity and completeness
 
-**Verified:** the [bill merge](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/store/opensearch.py#L149) preserves nonempty
+**Verified:** the [bill merge](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/store/opensearch.py#L149) preserves nonempty
 existing values and unions incoming lists; it is not an authoritative deletion
-protocol. [Index normalization](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/store/indexer.py#L16) canonicalizes bill
-identities. [Resource mappings](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/documentation/opensearch_mappings.yaml) use `dynamic: false`;
+protocol. [Index normalization](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/store/indexer.py#L16) canonicalizes bill
+identities. [Resource mappings](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/documentation/opensearch_mappings.yaml) use `dynamic: false`;
 undeclared fields can survive in `_source` without becoming searchable.
 Declared sponsorship/vote-position bridge schemas do not mean normal runners
 populate them. See the [complete identity/storage reference](reference-data-models).
@@ -535,7 +549,7 @@ Do not use the ordinary graph-build command for a staging exercise: it publishes
      and the wiki. Commit/push/publication remain separately gated.
 
 **Gate 1 implemented and rehearsed locally (2026-11-03 UTC).**
-The [capture/rehearsal CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/scripts/stage_graph_repair.py) has only `capture`,
+The [capture/rehearsal CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/scripts/stage_graph_repair.py) has only `capture`,
 `verify` and `rehearse` operations, with no live repair/promotion operation.
 `GraphBuildJob.stage()` now exports a typed candidate without publication;
 ordinary job builds retain their publication behavior. Providers live in the
@@ -568,7 +582,7 @@ version/topology/backup/resource checks must be repeated immediately before
 an approved write; the capture is frozen evidence, not continuing freshness.
 
 **Gate 2 completed (2026-11-03 UTC).**
-The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/scripts/repair_graph_sources.py) first backed up all
+The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/scripts/repair_graph_sources.py) first backed up all
 **1,148,223 physical graph documents**, including historical versions, to a
 sealed 1,116,363,857-byte local before-image. Every document/ID/count was restored
 and verified with the original field mapping on a fresh owned index on a
@@ -602,7 +616,7 @@ closeout count of **33,202 (+706)**; this is safety/execution tooling rather tha
 a reduction increment, and test code is separate.
 
 **Gate 3 completed (2026-11-03 UTC).**
-The [voting-only promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/scripts/promote_voting_graph.py) installs
+The [voting-only promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/scripts/promote_voting_graph.py) installs
 create-only edges without publication, seals their exact bodies/versions and
 requires measured real API/browser acceptance. Its `accept` operation validates
 both passing viewport results and their embedded typed API responses against
@@ -693,7 +707,7 @@ assertions and reporting observed mounts on failure; runtime topology is unchang
 topic writer indexed versioned rows in bulk and readers chose the newest
 timestamp, not a complete/published marker. Capped runs shared the ordinary
 namespace unless paired with dry-run, whose check followed fitting/cache writes.
-The current execution boundary is [TopicTrainingJob](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/topics/training.py);
+The current execution boundary is [TopicTrainingJob](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/topics/training.py);
 the historical finding is not its present publication contract.
 
 **Risk:** partially written or deliberately sampled results can become the
@@ -722,8 +736,8 @@ explicit and opt-in where it could affect the shared serving cache.
 no analytics kinds. Removed topic/graph/perspective launchers used separate
 check-then-spawn, PID and JSON status paths; atomic status-file replacement did
 not make concurrent admission atomic. Current submission and execution use
-[AnalyticsJobs](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/jobs/analytics.py) and
-[AnalyticsJobRunner](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/workers/analytics_runner.py).
+[AnalyticsJobs](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/jobs/analytics.py) and
+[AnalyticsJobRunner](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/workers/analytics_runner.py).
 
 **Impact/risk:** duplicated lifecycle policies, host-local observability and
 different recovery behavior. Existing single-process duplicate-start tests do
@@ -752,9 +766,9 @@ subprocess is not a second authority for job state.
 lacked source-model versions, health inferred drift from timestamps, and removed
 topic cleanup kept newest observed versions through asynchronous deletion.
 Graph signals had separate publication/retention rules. Current boundaries are
-[GraphVersionPointer](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/graph/models.py),
-[GraphBuildJob](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/graph/job.py) and the read-only
-[RetirementReporter](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/topics/retirement.py).
+[GraphVersionPointer](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/graph/models.py),
+[GraphBuildJob](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/graph/job.py) and the read-only
+[RetirementReporter](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/topics/retirement.py).
 
 **Impact:** model age is not exact input lineage, and independently retained
 outputs need not describe the same corpus/model. Asynchronous cleanup request
@@ -780,10 +794,10 @@ do not force a global transaction without a product need.
 <a id="r07"></a>
 ### R07 - Offline, single-source contracts
 
-**Verified:** [package scripts](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/frontend/app/package.json#L6) fetch OpenAPI
+**Verified:** [package scripts](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/frontend/app/package.json#L6) fetch OpenAPI
 from a running API during `predev` and `prebuild`; the
-[bill wrapper](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/frontend/app/src/api/bills.ts#L4) still declares response
-shapes separately from [generated contracts](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/frontend/app/src/shared/contracts/api.ts#L1).
+[bill wrapper](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/frontend/app/src/api/bills.ts#L4) still declares response
+shapes separately from [generated contracts](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/frontend/app/src/shared/contracts/api.ts#L1).
 The historical plan correctly wanted one source of truth, but live-server
 generation did not enforce adoption.
 
@@ -800,12 +814,12 @@ Query parameters/enums/nullability remain aligned with backend validation.
 <a id="r08"></a>
 ### R08 - Trustworthy errors, readiness and partial-data states
 
-**Verified:** [health](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/backend/app.py#L22) is liveness-only.
-[Bill detail](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/backend/services/bill_service.py#L80) lacks the same
+**Verified:** [health](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/backend/app.py#L22) is liveness-only.
+[Bill detail](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/backend/services/bill_service.py#L80) lacks the same
 explicit missing-record policy as other routes.
-[HTTP helpers](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/frontend/app/src/api/client.ts) discard server error detail.
+[HTTP helpers](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/frontend/app/src/api/client.ts) discard server error detail.
 Optional sections can fall back to empty/null values, while
-[search](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/backend/services/search_service.py) can return partial results.
+[search](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/backend/services/search_service.py) can return partial results.
 
 **Target/work:** retain a cheap liveness endpoint; define bounded dependency
 readiness separately from data coverage/freshness. Use a small typed error
@@ -834,10 +848,10 @@ The next bounded slice is R09 measurement and stable, bounded read semantics.
 <a id="r09"></a>
 ### R09 - Query budgets, stable ordering and honest search
 
-**Verified:** [bill listing](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/backend/services/bill_service.py#L51) eagerly
+**Verified:** [bill listing](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/backend/services/bill_service.py#L51) eagerly
 materializes voted-bill IDs into a `terms` query for `has_votes`.
 It uses offset paging and update-date sorting.
-[Member activity](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/backend/services/member_service.py#L308) fetches
+[Member activity](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/backend/services/member_service.py#L308) fetches
 `min(page * limit, 10_000)` hits **per source**, then merges/slices; with the
 current bill/amendment sources that can be 20,000 hits for one request.
 Search concatenates entity groups before applying the final limit; it is not
@@ -899,11 +913,11 @@ This slice grows explicit validation/contracts rather than claiming net deletion
 <a id="r10"></a>
 ### R10 - Reproducible UI investigations and one request convention
 
-**Verified:** [BillsPage](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/frontend/app/src/pages/BillsPage.tsx#L15) already
+**Verified:** [BillsPage](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/frontend/app/src/pages/BillsPage.tsx#L15) already
 uses URL parameters and guards stale responses. Preserve that working behavior.
-[MemberSearchPage](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/frontend/app/src/pages/MemberSearchPage.tsx#L19) also has
+[MemberSearchPage](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/frontend/app/src/pages/MemberSearchPage.tsx#L19) also has
 a cancellation guard, but keeps filters/page locally.
-[SearchPage](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/frontend/app/src/pages/SearchPage.tsx#L23) keeps query/types/limit
+[SearchPage](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/frontend/app/src/pages/SearchPage.tsx#L23) keeps query/types/limit
 in local state and fetches on submit; its disabled submit button reduces
 concurrent submissions, but is not a shared request-state convention.
 
@@ -945,7 +959,7 @@ change was introduced. Broad documentation/wiki regeneration remains deferred.
 ### R11 - Automated architectural acceptance
 
 **Assessment baseline:** the repository initially had no CI workflow or frontend
-test command. The existing [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/.github/workflows/contracts.yml)
+test command. The existing [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/.github/workflows/contracts.yml)
 now checks focused Python regressions, schema freshness, Node/TypeScript tests,
 and the production frontend build. New URL-codec cases run through that existing
 test command. Browser journeys were initially fixture-validated only in the
@@ -1148,8 +1162,8 @@ without indefinitely expanding the test-infrastructure layer.
 <a id="r12"></a>
 ### R12 - Lightweight reads and targeted domain organization
 
-**Initial finding:** the shared [Container](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/container.py#L1) imported both serving
-and analysis-building collaborators; [dependencies](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/pyproject.toml#L10)
+**Initial finding:** the shared [Container](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/container.py#L1) imported both serving
+and analysis-building collaborators; [dependencies](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/pyproject.toml#L10)
 install training/NLP packages unconditionally. One local fresh-process import
 of `cdm.backend.app` took **13.56 seconds** and loaded NumPy, SciPy,
 scikit-learn, PyTorch, spaCy, BERTopic and Sentence Transformers.
@@ -1223,9 +1237,9 @@ refresh remain separate work.
 <a id="r13"></a>
 ### R13 - Consolidate policies, not safeguards
 
-**Verified:** [task recovery](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/workers/tasks.py),
-[stream recovery](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/ingest/redis_stream.py#L63),
-[batch indexing](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/store/batch_indexing.py#L131) and archive replay have
+**Verified:** [task recovery](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/workers/tasks.py),
+[stream recovery](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/ingest/redis_stream.py#L63),
+[batch indexing](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/store/batch_indexing.py#L131) and archive replay have
 different state responsibilities. Whole-buffer late acknowledgement protects
 against ambiguous partial bulk results; successful writes can be redelivered.
 The YAML has **21 mapping families**, which is not itself a problem or proof
@@ -1285,12 +1299,12 @@ generated docs/wiki remain later gates; no deployment or source deletion occurre
 <a id="r14"></a>
 ### R14 - Reconcile analytics goals before expanding them
 
-**Verified:** [topic training](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/scripts/train_topic_model.py#L1) implements
-discovery BERTopic; [metasubjects](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/utils/metasubjects.py) group centroids,
-not reviewed taxonomy concepts. [Graph models](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/graph/models.py#L86)
+**Verified:** [topic training](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/scripts/train_topic_model.py#L1) implements
+discovery BERTopic; [metasubjects](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/utils/metasubjects.py) group centroids,
+not reviewed taxonomy concepts. [Graph models](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/graph/models.py#L86)
 contain a smaller evidence surface than the old graph plan proposed.
-The [Ollama client](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/cdm/utils/ollama_client.py#L29) is the implemented provider;
-[Vertex IAM grants](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/infra/terraform/iam.tf#L18) do not implement a provider.
+The [Ollama client](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/cdm/utils/ollama_client.py#L29) is the implemented provider;
+[Vertex IAM grants](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/infra/terraform/iam.tf#L18) do not implement a provider.
 
 **Target/work:** keep source subjects, discovery topics, metasubject similarity,
 party contrasts, collaboration and voting agreement explicitly distinct.
@@ -1326,14 +1340,14 @@ One process manager owns a service per environment. Stop only known owned
 processes; preserve volumes during routine restart.
 
 **Implemented and verified:** the user selected Compose as the sole managed
-local stack. [Make](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/Makefile) and the thin [shell wrapper](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/scripts/stack.sh)
+local stack. [Make](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/Makefile) and the thin [shell wrapper](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/scripts/stack.sh)
 share startup/status/restart/shutdown paths; the native installer is removed.
 Startup refuses loaded legacy labels or retained plists rather than
 uninstalling/switching live services. The
 [manual retirement procedure](OPERATIONS_RUNBOOK#retiring-native-agents)
 verifies ownership and preserves registrations.
 
-[Development Compose](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/docker-compose.fullstack.yml) now shares Python
+[Development Compose](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/docker-compose.fullstack.yml) now shares Python
 configuration, consumes every configurable queue, gates workers on API
 readiness, supervises exits, and persists the ledger/archives and Beat schedule.
 Mounting the checkout at its original absolute path preserves queued native
@@ -1378,9 +1392,9 @@ are tested on an isolated fixture before operational use.
 <a id="r16"></a>
 ### R16 - Keep documentation maintenance proportional
 
-**Initial finding:** the [documentation builder](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/tools/build_documentation.py)
+**Initial finding:** the [documentation builder](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/tools/build_documentation.py)
 generated the source catalogue and wiki together; source generation also invokes
-the [TypeScript extractor](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/tools/build_frontend_reference.mjs).
+the [TypeScript extractor](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/tools/build_frontend_reference.mjs).
 An ordinary wiki preparation therefore required installed frontend
 TypeScript dependencies even if no symbols changed.
 
@@ -1407,7 +1421,7 @@ frontend plan. Remote wiki publication remains a separate approved operation.
 
 ### Tracked frontend implementation plan
 
-The [original plan](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/frontend/WEB_APP_IMPLEMENTATION_PLAN.md) remains useful
+The [original plan](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/frontend/WEB_APP_IMPLEMENTATION_PLAN.md) remains useful
 for user stories. Its scaffold API examples, module layout, checkboxes and
 "next task" are historical specifications, not a current implementation report.
 

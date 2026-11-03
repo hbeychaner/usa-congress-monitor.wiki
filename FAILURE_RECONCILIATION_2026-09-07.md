@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/12abec114c83255ce04c395820ae1de9072ad1bc/documentation/FAILURE_RECONCILIATION_2026-09-07.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/documentation/FAILURE_RECONCILIATION_2026-09-07.md). Edit the repository source, not this wiki copy.
 
 # Failure Reconciliation: 2026-09-07
 

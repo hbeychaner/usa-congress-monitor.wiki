@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/ffde72899bc82f0c0e4e643c67bff4dd97ce7ea1/documentation/CONTRIBUTING.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/ca05d9a467db7965da45ca98355c2239c05fe26b/documentation/CONTRIBUTING.md). Edit the repository source, not this wiki copy.
 
 # Maintaining documentation and preparing the wiki
 
@@ -17,7 +17,7 @@ links and its own navigation.
 | Symbol signatures and field types | Python/TypeScript source, then regenerate |
 | Search field types and analysis | Mapping definitions and owning store code, then update the indexing chapter |
 | Upstream endpoint behavior | Runtime endpoint specs; original snapshots remain provenance |
-| Wiki navigation/link conversion | [Documentation builder](https://github.com/hbeychaner/usa-congress-monitor/blob/ffde72899bc82f0c0e4e643c67bff4dd97ce7ea1/tools/build_documentation.py) |
+| Wiki navigation/link conversion | [Documentation builder](https://github.com/hbeychaner/usa-congress-monitor/blob/ca05d9a467db7965da45ca98355c2239c05fe26b/tools/build_documentation.py) |
 
 ## Regenerate and validate
 

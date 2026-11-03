@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/33f13b31ba75ec6af5d8ff606b83d8e47d4e8605/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
 
 # Operations Runbook
 
@@ -215,6 +215,11 @@ co-sponsor history. The corrected producer now verifies the exact failure's
 70 episodes/67 active and 111 subject rows, including one policy area. Preserve
 the v1 archive for comparison; stricter v2 retrieval refetches all frozen
 identities rather than declaring older count evidence newly certified.
+V2 subsequently stopped at15 candidates on grouped related-bill counts.
+S.J.Res.106 has two relationships to one bill, repeated intact across
+page-size-one offsets. Count distinct nested links once, retain the separate
+top-level record count, and refetch v3 proof; neither prior archive is silently
+recertified. Missing relationship lists or contradictory metadata remain gates.
 
 The requested 24-hour/5-requests-per-second acceptance has **not** run. A single
 Mac cannot provide independent-host failover; its on-host backups do not prove
@@ -407,7 +412,7 @@ Follow the [ordered rollout](IMPLEMENTATION_PLAN#ordered-graph-repair-rollout).
 ### Bounded Live Schema and Source Repair
 
 This is a separately approved operation, not part of the staging command.
-The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/scripts/repair_graph_sources.py) exposes only
+The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/33f13b31ba75ec6af5d8ff606b83d8e47d4e8605/scripts/repair_graph_sources.py) exposes only
 `prepare`, `apply` and `rollback`; it cannot publish graph pointers.
 
 ```bash
@@ -469,7 +474,7 @@ No live source rollback, index recreation, worker restart, commit or push occurr
 
 ### Sealed Voting-Only Graph Promotion
 
-The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/scripts/promote_voting_graph.py) is distinct from ordinary
+The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/33f13b31ba75ec6af5d8ff606b83d8e47d4e8605/scripts/promote_voting_graph.py) is distinct from ordinary
 graph builds. Its `stage`, `accept`, `publish` and `rollback` operations are
 restricted to the gate-one voting candidate and the successfully applied
 gate-two source repair. Keep the worker hold in effect throughout.
@@ -612,7 +617,7 @@ replica availability or a production recovery certificate.
 
 ## Controlled Pipeline Acceptance
 
-The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/7a6275d8b351d86b215351201d0438712eee8948/.github/workflows/contracts.yml) runs explicitly
+The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/33f13b31ba75ec6af5d8ff606b83d8e47d4e8605/.github/workflows/contracts.yml) runs explicitly
 selected synthetic suites against disposable Elasticsearch 9.3.1 and Redis 7.
 It does not run the broader integration directory, which includes upstream API
 tests. Never point these suites at production or an existing source-data cluster.

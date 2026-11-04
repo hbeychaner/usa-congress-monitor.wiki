@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/0d949be58c70cd0312e94807bc63b414ac4fecb3/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/f108bf5a0566cbbce010d646964e000605ceb6dd/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
 
 # Operations Runbook
 
@@ -129,6 +129,38 @@ or service switched by an ordinary startup/test run.
 
 ## Recovery
 
+
+### Exclusive staging within existing capacity
+
+Declared stack capacity does not establish spare memory inside a running worker.
+For an explicitly approved external, staging-only recovery experiment, an idle
+operations consumer can temporarily yield its allocation to a bounded acquisition
+process. This is an operator procedure, not an additional default profile or a
+packaged application job.
+
+- Verify the exact consumer is responsive and has no active, reserved or scheduled
+  tasks. Obtain approval for the index/maintenance consumption gap; queued work
+  waits while existing-data reads remain available.
+- Seal acquisition identities, metadata, originals and implementation hashes
+  first. Pin the existing image and retain its original command, queues and
+  memory allocation. Check host capacity and disk before pausing the consumer.
+- Stop that consumer before starting the isolated process. Never overlap both
+  allocations, start dependencies implicitly or bypass request, memory, disk,
+  archive, completeness or identity guards.
+- Keep acquisition checkpoints separate from the durable application ledger.
+  Staged data must not change serving sources, failed jobs, aliases or analytics
+  pointers. Archive audit and preservation-aware conditional repair remain
+  separate gates.
+- On completion, failure or a handled interruption, stop the owned acquisition
+  container before restoring the original consumer. Retain logs and exit/OOM
+  evidence, and verify the restored consumer responds through the broker.
+- A host outage or unhandled process kill can prevent automatic cleanup. Inspect
+  both containers before manual recovery; confirm acquisition is stopped before
+  starting the operations consumer. Do not run normal stack startup concurrently
+  with an exclusive recovery window.
+
+This pause-and-stage procedure is not a continuous ingestion/indexing or
+high-availability acceptance result.
 
 Before requeueing exhausted jobs, create a timestamped ledger backup:
 
@@ -315,7 +347,7 @@ Additive mapping fields cannot simply be removed for rollback.
 ### Bounded Live Schema and Source Repair
 
 This is a separately approved operation, not part of the staging command.
-The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/0d949be58c70cd0312e94807bc63b414ac4fecb3/scripts/repair_graph_sources.py) exposes only
+The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/f108bf5a0566cbbce010d646964e000605ceb6dd/scripts/repair_graph_sources.py) exposes only
 `prepare`, `apply` and `rollback`; it cannot publish graph pointers.
 
 ```bash
@@ -367,7 +399,7 @@ does not certify replica protection.
 
 ### Sealed Voting-Only Graph Promotion
 
-The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/0d949be58c70cd0312e94807bc63b414ac4fecb3/scripts/promote_voting_graph.py) is distinct from ordinary
+The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/f108bf5a0566cbbce010d646964e000605ceb6dd/scripts/promote_voting_graph.py) is distinct from ordinary
 graph builds. Its `stage`, `accept`, `publish` and `rollback` operations are
 restricted to the gate-one voting candidate and the successfully applied
 gate-two source repair. Keep the worker hold in effect throughout.
@@ -443,7 +475,7 @@ Repeat the real API/browser check without pointer pinning after publication.
 
 ## Controlled Pipeline Acceptance
 
-The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/0d949be58c70cd0312e94807bc63b414ac4fecb3/.github/workflows/contracts.yml) runs explicitly
+The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/f108bf5a0566cbbce010d646964e000605ceb6dd/.github/workflows/contracts.yml) runs explicitly
 selected synthetic suites against disposable Elasticsearch 9.3.1 and Redis 7.
 It does not run the broader integration directory, which includes upstream API
 tests. Never point these suites at production or an existing source-data cluster.

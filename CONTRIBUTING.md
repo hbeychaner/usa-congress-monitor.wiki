@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/c6187c2c500b60c87c322edad3e79e0a481c3359/documentation/CONTRIBUTING.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/23360cf3e95e46f787834e87960ea4b654db2dab/documentation/CONTRIBUTING.md). Edit the repository source, not this wiki copy.
 
 # Maintaining documentation and preparing the wiki
 
@@ -18,7 +18,7 @@ links and its own navigation.
 | Symbol signatures and field types | Python/TypeScript source, then regenerate |
 | Search field types and analysis | Mapping definitions and owning store code, then update the indexing chapter |
 | Upstream endpoint behavior | Runtime endpoint specs; original snapshots remain provenance |
-| Wiki navigation/link conversion | [Documentation builder](https://github.com/hbeychaner/usa-congress-monitor/blob/c6187c2c500b60c87c322edad3e79e0a481c3359/tools/build_documentation.py) |
+| Wiki navigation/link conversion | [Documentation builder](https://github.com/hbeychaner/usa-congress-monitor/blob/23360cf3e95e46f787834e87960ea4b654db2dab/tools/build_documentation.py) |
 
 Keep the root README focused on helping someone unfamiliar with the system
 start using it. Put implementation details in the owning guide/reference,
@@ -61,6 +61,11 @@ UV_PROJECT_ENVIRONMENT=tmp/api-env uv run --frozen --no-default-groups \
 This still installs spaCy/its model and NumPy for existing search behavior.
 Worker execution requires the `analysis` group; the normal developer/test
 environment includes it. Submission CLIs do not construct training jobs.
+Historical PDF evidence readers require the `historical` group, included by
+`dev`; minimal API environments do not need it. For isolated historical
+tooling, use a separate environment with `--no-default-groups --group historical`.
+The retained macOS OCR controllers are operational evidence, not packaged
+cross-platform application dependencies.
 
 The generated [symbol index](reference-symbols-README) covers declarations,
 including private helpers, rather than claiming every declaration is public API.

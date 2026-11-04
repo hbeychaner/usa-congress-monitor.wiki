@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/959d0a4dfb808bf56a6b5933bc63af92cc2ae382/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
 
 # Operations Runbook
 
@@ -347,7 +347,7 @@ Additive mapping fields cannot simply be removed for rollback.
 ### Bounded Live Schema and Source Repair
 
 This is a separately approved operation, not part of the staging command.
-The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/959d0a4dfb808bf56a6b5933bc63af92cc2ae382/scripts/repair_graph_sources.py) exposes only
+The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/scripts/repair_graph_sources.py) exposes only
 `prepare`, `apply` and `rollback`; it cannot publish graph pointers.
 
 ```bash
@@ -399,7 +399,7 @@ does not certify replica protection.
 
 ### Sealed Voting-Only Graph Promotion
 
-The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/959d0a4dfb808bf56a6b5933bc63af92cc2ae382/scripts/promote_voting_graph.py) is distinct from ordinary
+The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/scripts/promote_voting_graph.py) is distinct from ordinary
 graph builds. Its `stage`, `accept`, `publish` and `rollback` operations are
 restricted to the gate-one voting candidate and the successfully applied
 gate-two source repair. Keep the worker hold in effect throughout.
@@ -475,7 +475,7 @@ Repeat the real API/browser check without pointer pinning after publication.
 
 ## Controlled Pipeline Acceptance
 
-The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/959d0a4dfb808bf56a6b5933bc63af92cc2ae382/.github/workflows/contracts.yml) runs explicitly
+The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/.github/workflows/contracts.yml) runs explicitly
 selected synthetic suites against disposable Elasticsearch 9.3.1 and Redis 7.
 It does not run the broader integration directory, which includes upstream API
 tests. Never point these suites at production or an existing source-data cluster.
@@ -598,6 +598,13 @@ bulk continuation. Verify actual exposed collection content and hydration proof,
 not just HTTP status or counts; source readback covers fields the DTO omits.
 Retire only the exact owned, unaliased shadow after complete source/version and
 API verification, retaining before-images, accepted candidates and journals.
+
+Compare API values using the actual DTO's nullable/default semantics, while
+retaining exact raw-source readback. Omitted text is not necessarily a stored
+empty string. An omitted collection can match an empty API list only when
+independently retrieved, versioned proof and normalized count validation certify
+zero entries. Never turn unknown or nonzero missing data into a successful empty
+result, or silently materialize missing fields in accepted sources.
 
 ### Failure Boundaries Covered
 

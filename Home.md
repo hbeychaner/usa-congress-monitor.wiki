@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/documentation/README.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/69cde059f02933521bffc6881925f8a68fe8521d/documentation/README.md). Edit the repository source, not this wiki copy.
 
 # Congress Tracker documentation
 
@@ -16,7 +16,7 @@ for the supported topology and resource checks.
 
 | Your question | Read |
 |---|---|
-| How do I install and start using the app? | [Getting started](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/README.md#quick-start) |
+| How do I install and start using the app? | [Getting started](https://github.com/hbeychaner/usa-congress-monitor/blob/69cde059f02933521bffc6881925f8a68fe8521d/README.md#quick-start) |
 | What runs, and why are there several databases? | [Architecture](architecture) |
 | Can I see the system rather than just read about it? | [Visual atlas: C4, data flow, relationships, and request sequence](reference-visuals) |
 | What are the records, identifiers, fields, and relationships? | [Data structures](reference-data-models) |
@@ -31,15 +31,15 @@ for the supported topology and resource checks.
 
 ### Suggested reading paths
 
-- **First-time user:** [getting started](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/README.md#quick-start) ->
-  [using the app](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/README.md#using-the-app). Read the ingestion guide when
+- **First-time user:** [getting started](https://github.com/hbeychaner/usa-congress-monitor/blob/69cde059f02933521bffc6881925f8a68fe8521d/README.md#quick-start) ->
+  [using the app](https://github.com/hbeychaner/usa-congress-monitor/blob/69cde059f02933521bffc6881925f8a68fe8521d/README.md#using-the-app). Read the ingestion guide when
   you are ready to collect data.
 - **System reader:** architecture -> visual atlas -> data structures ->
   ingestion -> indexing -> API and frontend.
 - **Data investigator:** data structures -> indexing -> analytics -> source
   symbols for the relevant package. A diagram edge is a logical identifier
   reference, not a database-enforced foreign key.
-- **Operator:** root [quick start](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/README.md#quick-start) -> configuration
+- **Operator:** root [quick start](https://github.com/hbeychaner/usa-congress-monitor/blob/69cde059f02933521bffc6881925f8a68fe8521d/README.md#quick-start) -> configuration
   and deployment -> ingestion -> operations runbook.
 - **Contributor:** architecture -> subsystem guide -> exact source declaration ->
   related tests -> documentation maintenance.
@@ -69,19 +69,19 @@ before drawing conclusions about missing records.
 
 | Reference | Status |
 |---|---|
-| [Mapping definitions](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/documentation/opensearch_mappings.yaml) | Executable mapping input, despite the historical filename |
-| [Generated endpoint specifications](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/documentation/generated_endpoint_specs.json) | Captured endpoint catalogue; runtime specs live in [source](https://github.com/hbeychaner/usa-congress-monitor/tree/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/data_collection/specs) |
-| [Original upstream endpoint docs](https://github.com/hbeychaner/usa-congress-monitor/tree/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/documentation/original) | Upstream reference snapshots, not application API documentation |
-| [Original OpenAPI JSON](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/documentation/original/swagger.json) / [YAML](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/documentation/original/swagger.yaml) | Congress.gov snapshots, not FastAPI's `/openapi.json` |
-| [Spec comparison report](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/documentation/specs_swagger_report.json) | Historical comparison artifact |
-| [Frontend style guide](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/frontend/STYLE_GUIDE.md) | UI design conventions |
+| [Mapping definitions](https://github.com/hbeychaner/usa-congress-monitor/blob/69cde059f02933521bffc6881925f8a68fe8521d/documentation/opensearch_mappings.yaml) | Executable mapping input, despite the historical filename |
+| [Generated endpoint specifications](https://github.com/hbeychaner/usa-congress-monitor/blob/69cde059f02933521bffc6881925f8a68fe8521d/documentation/generated_endpoint_specs.json) | Captured endpoint catalogue; runtime specs live in [source](https://github.com/hbeychaner/usa-congress-monitor/tree/69cde059f02933521bffc6881925f8a68fe8521d/cdm/data_collection/specs) |
+| [Original upstream endpoint docs](https://github.com/hbeychaner/usa-congress-monitor/tree/69cde059f02933521bffc6881925f8a68fe8521d/documentation/original) | Upstream reference snapshots, not application API documentation |
+| [Original OpenAPI JSON](https://github.com/hbeychaner/usa-congress-monitor/blob/69cde059f02933521bffc6881925f8a68fe8521d/documentation/original/swagger.json) / [YAML](https://github.com/hbeychaner/usa-congress-monitor/blob/69cde059f02933521bffc6881925f8a68fe8521d/documentation/original/swagger.yaml) | Congress.gov snapshots, not FastAPI's `/openapi.json` |
+| [Spec comparison report](https://github.com/hbeychaner/usa-congress-monitor/blob/69cde059f02933521bffc6881925f8a68fe8521d/documentation/specs_swagger_report.json) | Historical comparison artifact |
+| [Frontend style guide](https://github.com/hbeychaner/usa-congress-monitor/blob/69cde059f02933521bffc6881925f8a68fe8521d/frontend/STYLE_GUIDE.md) | UI design conventions |
 
 ## Visuals and wiki
 
 The [visual atlas](reference-visuals) embeds Mermaid diagrams for rendering
 on GitHub and in the wiki. Editable `.mmd` files remain in
-[https://github.com/hbeychaner/usa-congress-monitor/tree/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/documentation/diagrams](https://github.com/hbeychaner/usa-congress-monitor/tree/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/documentation/diagrams); the worker C4 container view remains at the repository
-[root](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/worker-architecture.mmd) for existing links.
+[https://github.com/hbeychaner/usa-congress-monitor/tree/69cde059f02933521bffc6881925f8a68fe8521d/documentation/diagrams](https://github.com/hbeychaner/usa-congress-monitor/tree/69cde059f02933521bffc6881925f8a68fe8521d/documentation/diagrams); the worker C4 container view remains at the repository
+[root](https://github.com/hbeychaner/usa-congress-monitor/blob/69cde059f02933521bffc6881925f8a68fe8521d/worker-architecture.mmd) for existing links.
 
 To regenerate references and prepare a local, unpublished wiki:
 

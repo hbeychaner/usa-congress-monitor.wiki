@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/6ad49c61ffac2b38d3e58b6c3f696b6fda1360e9/documentation/CONTRIBUTING.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/0d949be58c70cd0312e94807bc63b414ac4fecb3/documentation/CONTRIBUTING.md). Edit the repository source, not this wiki copy.
 
 # Maintaining documentation and preparing the wiki
 
@@ -12,12 +12,19 @@ links and its own navigation.
 
 | Content | Edit here |
 |---|---|
+| Newcomer setup, first use and everyday commands | Root `README.md` |
 | Architecture and explanations | Markdown chapters under `documentation` |
 | Diagram geometry and labels | `.mmd` files under `documentation/diagrams` and root `worker-architecture.mmd` |
 | Symbol signatures and field types | Python/TypeScript source, then regenerate |
 | Search field types and analysis | Mapping definitions and owning store code, then update the indexing chapter |
 | Upstream endpoint behavior | Runtime endpoint specs; original snapshots remain provenance |
-| Wiki navigation/link conversion | [Documentation builder](https://github.com/hbeychaner/usa-congress-monitor/blob/6ad49c61ffac2b38d3e58b6c3f696b6fda1360e9/tools/build_documentation.py) |
+| Wiki navigation/link conversion | [Documentation builder](https://github.com/hbeychaner/usa-congress-monitor/blob/0d949be58c70cd0312e94807bc63b414ac4fecb3/tools/build_documentation.py) |
+
+Keep the root README focused on helping someone unfamiliar with the system
+start using it. Put implementation details in the owning guide/reference,
+operational procedures in the runbook, completed changes in the changelog and
+dated recovery evidence in the implementation plan. Link those pages instead
+of appending internal progress reports to the README.
 
 ## Regenerate and validate
 

@@ -1,19 +1,19 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/documentation/reference/indexing.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/documentation/reference/indexing.md). Edit the repository source, not this wiki copy.
 
 # Indexing, mappings, and delivery guarantees
 
 The executable mapping source is
-[`documentation/opensearch_mappings.yaml`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/documentation/opensearch_mappings.yaml), loaded
-by [`load_definitions()`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/store/index_manager.py). Its introductory
+[`documentation/opensearch_mappings.yaml`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/documentation/opensearch_mappings.yaml), loaded
+by [`load_definitions()`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/store/index_manager.py). Its introductory
 comments are historical: there are **21** logical definitions, not 17.
 The runtime also creates analytical indices outside this YAML.
 For individual declarations, use the [store](reference-symbols-store) and
 [worker](reference-symbols-workers) symbol indexes.
 
-The [shipped deployment](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/README.md) runs self-managed Elasticsearch 9.
+The [shipped deployment](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/README.md) runs self-managed Elasticsearch 9.
 The project retains OpenSearch in filenames and many APIs, but uses the Python
 `elasticsearch.Elasticsearch` client and its bulk helpers.
-[`ElasticClientFactory`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/store/client.py) constructs
+[`ElasticClientFactory`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/store/client.py) constructs
 `Elasticsearch(url, api_key=...)` from injected configuration; it does not set
 the compatibility header described in an older `IndexManager` docstring.
 Historical names are not evidence of an OpenSearch deployment, and OpenSearch
@@ -22,7 +22,7 @@ require actual server compatibility.
 
 ## Resource routing and names
 
-[`resource_target()`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/store/opensearch.py) maps resources to logical
+[`resource_target()`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/store/opensearch.py) maps resources to logical
 indices and mandatory discriminators:
 
 | Resource | Logical target | Discriminator added to each transformed record |
@@ -81,7 +81,7 @@ Congress ingest/index runners do not derive their rows from bill or clerk
 payloads. Do not infer automatic bridge population from YAML comments.
 The maintained bill-member backfill instead writes relationship ID arrays
 onto bill documents:
-[`backfill_bill_member_links.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/scripts/backfill_bill_member_links.py).
+[`backfill_bill_member_links.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/scripts/backfill_bill_member_links.py).
 Voteview writes aggregate rollcall documents, not `vote_position` rows.
 
 ### Legislation object layout
@@ -145,7 +145,7 @@ matters; ordinary object arrays do not preserve nested query isolation.
 
 ## Document construction is intentionally limited
 
-[`to_document()`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/store/indexer.py) performs these operations:
+[`to_document()`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/store/indexer.py) performs these operations:
 
 1. Copy the record and overlay resource routing discriminators.
 2. Overlay optional ingest metadata.
@@ -171,19 +171,19 @@ Stream/archive index callers do not supply `raw_record`, so their
 
 ### Lemmatization
 
-[`load_definitions()`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/store/index_manager.py) recursively injects
+[`load_definitions()`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/store/index_manager.py) recursively injects
 real `{field}_lemma` siblings wherever a text mapping declares a `.lemma`
 multi-field. Siblings use the whitespace analyzer; the original multi-field
 cannot hold a different spaCy-generated value.
 `lemma_field_paths()` caches paths, and `to_document()` traverses nested
 objects/lists and calls
-[`lemmatize_texts()`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/utils/lemmatize.py) on nonblank strings.
+[`lemmatize_texts()`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/utils/lemmatize.py) on nonblank strings.
 The raw field remains intact. A failed/missing enrichment should not be
 mistaken for a server analyzer generating the sibling automatically.
 
 ## Upsert and replacement semantics
 
-[`bulk_upsert()`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/store/opensearch.py) materializes input documents,
+[`bulk_upsert()`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/store/opensearch.py) materializes input documents,
 skips missing IDs, and sends actions through the Elasticsearch bulk helper
 with `raise_on_error=False`. The result reports successful actions, whether
 errors occurred, skipped missing IDs, and at most three error details.
@@ -231,14 +231,14 @@ not interchangeable ways of replaying published text.
 
 ## Validation and index lifecycle
 
-[`audit_document()`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/store/mapping_validation.py) reports top-level
+[`audit_document()`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/store/mapping_validation.py) reports top-level
 unmapped fields (except `_resource`/`_raw`) and discriminator mismatches.
 `validate_document()` rejects only missing/truthy-ID failure or discriminator
 mismatch, while also requiring a mapping definition to exist.
 It does not recursively validate mapped field types, reject unmapped fields,
 or compare the live cluster mapping. Server bulk errors remain significant.
 
-[`IndexManager`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/store/index_manager.py) provides:
+[`IndexManager`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/store/index_manager.py) provides:
 
 * `create()`/`create_all()`: create canonical physical indices from YAML and
   ensure aliases; existing indices are not remapped automatically.
@@ -264,13 +264,13 @@ Do not assume it implements arbitrary repeated rolling migrations.
 
 ## Redis consumption, acknowledgment, and replay
 
-[`RedisRecordStream`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/ingest/redis_stream.py) creates consumer
+[`RedisRecordStream`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/ingest/redis_stream.py) creates consumer
 groups from `0-0`, claims pending entries idle for at least 60 seconds via
 `XAUTOCLAIM`, then reads fresh `>` entries. It decodes payloads to
 `StreamEntry`. Streams use approximate max-length trimming (default one
 million entries); acknowledging does not delete stream entries.
 
-[`StreamIndexer`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/store/batch_indexing.py) can share bulk requests
+[`StreamIndexer`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/store/batch_indexing.py) can share bulk requests
 across compatible jobs. It constructs and validates documents before buffering,
 flushes at the configured shared document threshold, and acknowledges entry
 IDs **only after the whole bulk result reports no errors**.
@@ -284,7 +284,7 @@ flushed; stream processing is not transactional. An acknowledgment failure
 after a successful bulk also permits repeat delivery.
 Recently pending entries can remain unavailable until the idle threshold.
 
-[`IndexJobRunner`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/workers/index_runner.py) rejects outcomes with
+[`IndexJobRunner`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/workers/index_runner.py) rejects outcomes with
 nonzero pending count. If a job supplies `expected_count` and the current
 indexed delivery count is lower, `ArchiveReplayer` reads
 `archive_root/records.sqlite3`, transforms/validates records, and replays all
@@ -301,7 +301,7 @@ target index; do not assume both paths resolve targets identically.
 
 ## Analytical storage outside the resource mappings
 
-[`EmbeddingStore`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/store/embedding_store.py) receives its index
+[`EmbeddingStore`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/store/embedding_store.py) receives its index
 name, model, and batch size through construction. It creates model keyword,
 unindexed content hash, embedding date, and an indexed cosine `dense_vector`
 of the supplied dimension. `_id` is the canonical document ID; source excludes
@@ -311,21 +311,21 @@ kNN similarity excludes the queried document and requests ten times as many
 candidates as results. This index is not created by YAML `create_all()`.
 
 Topic/metasubject/perspective repositories also receive configured index names.
-[`MetasubjectRepository`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/store/metasubject_repository.py) produces
+[`MetasubjectRepository`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/store/metasubject_repository.py) produces
 `metasubject:{model_version}:{id}` and
 `metasubject_over_time:{model_version}:{ordinal}` documents; its newest-model
 read sorts by training timestamp and examines at most 200 hits.
 Its additional mappings include assignment metadata/topic IDs and unindexed
 centroid arrays.
 
-[`PerspectiveRepository`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/store/perspective_repository.py) stores
+[`PerspectiveRepository`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/store/perspective_repository.py) stores
 `party_topic:{model_version}:{congress}:{topic_id}`. `replace()` removes that
 Congress's prior party-topic documents before bulk writing; this is not an
 atomic swap. Large nested party-bill/term/bilateral/perspective payloads are
 stored as disabled objects. Reads sort by build time, select the first hit's
 model version, and return matching hits within a 10,000-document scan.
 
-[`MetasubjectOverrideStore`](https://github.com/hbeychaner/usa-congress-monitor/blob/c6ef93f8eaa18ec6f422cfdc8174199ce52599f9/cdm/store/metasubject_override_store.py)
+[`MetasubjectOverrideStore`](https://github.com/hbeychaner/usa-congress-monitor/blob/d0df166a4dbd8bd5597e12f822c29b843b1d63cf/cdm/store/metasubject_override_store.py)
 creates its own integer-ID/version, keyword-name, date mapping. New edits use
 `{metasubject_id}:{version}`, `op_type="create"`, and `refresh="wait_for"`.
 History is append-only; clearing appends a null-name tombstone. Current names

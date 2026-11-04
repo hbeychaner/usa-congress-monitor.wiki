@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/760137f37912f8a061a0f129c42856f9ad514628/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/6ad49c61ffac2b38d3e58b6c3f696b6fda1360e9/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
 
 # Operations Runbook
 
@@ -315,7 +315,7 @@ Additive mapping fields cannot simply be removed for rollback.
 ### Bounded Live Schema and Source Repair
 
 This is a separately approved operation, not part of the staging command.
-The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/760137f37912f8a061a0f129c42856f9ad514628/scripts/repair_graph_sources.py) exposes only
+The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/6ad49c61ffac2b38d3e58b6c3f696b6fda1360e9/scripts/repair_graph_sources.py) exposes only
 `prepare`, `apply` and `rollback`; it cannot publish graph pointers.
 
 ```bash
@@ -367,7 +367,7 @@ does not certify replica protection.
 
 ### Sealed Voting-Only Graph Promotion
 
-The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/760137f37912f8a061a0f129c42856f9ad514628/scripts/promote_voting_graph.py) is distinct from ordinary
+The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/6ad49c61ffac2b38d3e58b6c3f696b6fda1360e9/scripts/promote_voting_graph.py) is distinct from ordinary
 graph builds. Its `stage`, `accept`, `publish` and `rollback` operations are
 restricted to the gate-one voting candidate and the successfully applied
 gate-two source repair. Keep the worker hold in effect throughout.
@@ -443,7 +443,7 @@ Repeat the real API/browser check without pointer pinning after publication.
 
 ## Controlled Pipeline Acceptance
 
-The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/760137f37912f8a061a0f129c42856f9ad514628/.github/workflows/contracts.yml) runs explicitly
+The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/6ad49c61ffac2b38d3e58b6c3f696b6fda1360e9/.github/workflows/contracts.yml) runs explicitly
 selected synthetic suites against disposable Elasticsearch 9.3.1 and Redis 7.
 It does not run the broader integration directory, which includes upstream API
 tests. Never point these suites at production or an existing source-data cluster.
@@ -522,6 +522,31 @@ caller uses the same boundary, so graph publication, Voteview counts, archive
 completion and reconciliation reporting cannot accidentally ignore rejection.
 This does not make a multi-item bulk atomic: successful items remain written,
 and replay converges without treating that partial success as batch completion.
+
+### Manual Serving Repair Safety
+
+Ordinary bill `bulk_upsert` uses additive merging with conflict retries; it is
+not a version-conditional repair boundary. Never replay a staged candidate over
+serving data with unconditional replacement.
+
+For an explicitly approved bounded repair, retain checksummed original sources
+and their sequence/primary terms, audit archive identities and versioned proof,
+then compare real projections in an owned unaliased shadow index. Confirm
+mapping compatibility, field preservation, stale-version rejection and
+conditional rollback before changing serving rows. Refresh drained consumers
+when the evidence schema has changed, then verify a live API canary.
+
+Apply only the accepted merged sources, conditional on their original versions.
+Persist and fsync an intent before submission and the exact returned
+acknowledgement afterward, including durable journal directory entries. Do not
+blindly retry an uncertain write. An intent without acknowledgement requires
+explicit reconciliation; any unexpected content/version or topology change
+stops repair. Before resumption, verify acknowledged rows against their recorded
+versions and untouched rows against their originals. Finish with exact readback
+and API checks, without changing unrelated aliases or publication state.
+Repair evidence is distinct from acquisition progress and job-ledger outcomes;
+neither repaired documents nor legacy hydration labels prove an entire upstream
+scope complete.
 
 ### Failure Boundaries Covered
 

@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/documentation/guides/ingestion.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/documentation/guides/ingestion.md). Edit the repository source, not this wiki copy.
 
 # Ingestion and replay
 
@@ -21,16 +21,58 @@ The [ingest](reference-symbols-ingest),
 [job](reference-symbols-jobs) symbol indexes provide declaration-level
 navigation alongside this operational guide.
 
+## Reconcile existing data before historical acquisition
+
+Historical gap filling starts with indexed identity presence, not the age or
+absence of a newer hydration assessment. An existing bill can contain useful
+data without certified collection completeness. Do not re-download or replay
+that bill merely to replace an unknown assessment with a complete one.
+Explicit field enrichment and freshness work are separate, bounded operations.
+
+1. Establish the intended cluster, physical indices and read/write aliases.
+   Compare canonical bill identities across serving and relevant legacy
+   representations, not just document counts or one source-type filter.
+   Normalize archive introduced-date suffixes using the normal indexer's
+   four-part bill identity; keep original payloads and variants intact.
+   An amendment or committee report with a bill-like identifier is not the
+   corresponding bill document.
+2. Leave already indexed identities alone for presence-based gap filling.
+   Preserve richer GovInfo data, source history and analysis/publication state.
+   A failed historical job is evidence about that job, not proof that each of
+   its records is missing.
+3. For genuinely missing identities, inspect retained archives, list caches and
+   GovInfo downloads before making upstream requests. Central job archives and
+   the record library use `records.sqlite3`; discovery caches use
+   `bill/list_records.sqlite3`. Read them without mutation. Validate identities
+   against payload fields rather than trusting filenames alone.
+4. Distinguish archived bill payloads from list metadata. A cached title,
+   introduction date and latest action are reusable data, but do not imply that
+   summaries, relationships or full text were downloaded. Local metadata can
+   support a metadata-only projection, with unknown detail evidence retained;
+   decide the required output before calling that projection complete.
+5. Rehearse the normal projection for only the missing identities, validate
+   mapping/API behavior and preserve original local inputs. Recheck presence
+   before submission and use a create-only boundary that cannot overwrite a
+   document appearing since the inventory. Verify exact readback and skipped
+   existing identities separately. Ordinary additive upsert is not that
+   no-overwrite boundary.
+
+Only acquire upstream data that is required and absent from both Elasticsearch
+and usable local inputs. A list-only cache is not proof of full-detail
+availability, but neither is it a reason to download the same metadata again.
+See [manual serving repair safety](OPERATIONS_RUNBOOK#manual-serving-repair-safety)
+for a separately approved repair of existing fields.
+
 ## Congress API: entry points and planning
 
-[`IngestRunner`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/ingest/runner.py) fetches one resource.
-[`Pipeline`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/ingest/pipeline.py) runs resources sequentially, applying
+[`IngestRunner`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/ingest/runner.py) fetches one resource.
+[`Pipeline`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/ingest/pipeline.py) runs resources sequentially, applying
 shared bounds and configuring each runner from
-[`RESOURCE_CONFIGS`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/ingest/resource_config.py).
+[`RESOURCE_CONFIGS`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/ingest/resource_config.py).
 Its `run_all()` uses all 20 `Resource` enum values.
 Item-fetch concurrency is within a resource, not parallel pipeline resources.
 
-For durable work, [`submit_ingest.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/scripts/submit_ingest.py) submits
+For durable work, [`submit_ingest.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/scripts/submit_ingest.py) submits
 an idempotent ledger job through `WorkerContainer`.
 For example, after configuring the application's normal dependencies:
 
@@ -47,7 +89,7 @@ Dates are normalized to UTC timestamps accepted by Congress.gov. A bare
 `--to-date` is midnight, not implicitly the end of that day.
 Full-history planning explicitly generates end-of-day upper bounds.
 
-[`FullIngestConfig`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/ingest/full_ingest.py) validates historical
+[`FullIngestConfig`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/ingest/full_ingest.py) validates historical
 bounds, window size, concurrency, and batch size.
 `plan_full_ingest()` produces independent static-resource jobs, contiguous
 nonoverlapping date-window jobs, and congress-scoped jobs.
@@ -84,13 +126,13 @@ registered, including a dedicated bill list.
 
 ## Endpoint specs and HTTP boundary
 
-[`cdm/data_collection/specs`](https://github.com/hbeychaner/usa-congress-monitor/tree/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/data_collection/specs) registers named
+[`cdm/data_collection/specs`](https://github.com/hbeychaner/usa-congress-monitor/tree/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/data_collection/specs) registers named
 list/item/detail specs on import.
-[`EndpointSpec`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/models/endpoint_spec.py) defines path/query inputs,
+[`EndpointSpec`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/models/endpoint_spec.py) defines path/query inputs,
 pagination metadata, wrapper extraction, response models, and optional ID
 strategy. `SpecRegistry` and module helpers register and resolve those definitions.
 
-[`CDGClient`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/data_collection/client.py):
+[`CDGClient`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/data_collection/client.py):
 
 1. Renders validated spec parameters and requests JSON.
 2. Extracts records using configured data/unwrap keys and wrapper heuristics.
@@ -146,7 +188,7 @@ recording the failure. Exceeding the configured allowance raises.
 A permitted skip is a discovery gap, not evidence that the missing record was
 ingested. `max_pages`/`max_items` are sampling controls, not completeness claims.
 
-The separate [`checkpoint.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/ingest/checkpoint.py) generic JSON
+The separate [`checkpoint.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/ingest/checkpoint.py) generic JSON
 checkpoint helpers are not the runner's primary list-cache protocol.
 Follow the runner's job/resource-local files when diagnosing worker resume.
 
@@ -154,7 +196,7 @@ Follow the runner's job/resource-local files when diagnosing worker resume.
 
 After discovery, the runner applies the item limit, excludes already archived
 identities/signatures, and optionally applies
-[`StaleBillFilter`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/ingest/stale_bills.py).
+[`StaleBillFilter`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/ingest/stale_bills.py).
 Archived IDs are read from resource and parent job roots; legacy attempt
 JSONL files are compatibility inputs. Bill dates ending in midnight are
 normalized for identity comparisons.
@@ -174,10 +216,10 @@ the four-part bill identity.
 
 ### Bill hydration evidence
 
-For bills, [`Bill.add_bill_details()`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/models/bills.py) requests:
+For bills, [`Bill.add_bill_details()`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/models/bills.py) requests:
 `actions`, `amendments`, `committees`, `cosponsors`, `relatedbills`, `subjects`,
 `summaries`, `text`, and `titles`.
-[`BillDetailFetcher`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/contracts/hydration.py) follows pagination,
+[`BillDetailFetcher`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/contracts/hydration.py) follows pagination,
 detects cycles/changing totals/conflicting identities, enforces the page bound,
 and validates response shapes. Expected counts must match source-counted
 entries exactly. A valid exhausted pagination protocol can establish retrieval
@@ -258,7 +300,7 @@ so successful resource/job status is not a universal zero-loss guarantee.
 
 ## Durable worker handoff and completion
 
-[`IngestJobRunner`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/workers/ingest_runner.py) atomically claims the
+[`IngestJobRunner`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/workers/ingest_runner.py) atomically claims the
 ledger row. A duplicate delivery of an already running/terminal job does not
 start another execution. Concurrency-cap pressure defers dispatch.
 The job output root is `{payload.outdir}/{job_id}`; each resource has a
@@ -293,15 +335,15 @@ The ingest row is marked succeeded after acquisition/index-job submission,
 **not** after downstream index completion. Pipeline output includes
 per-resource `meta.json` and a root `run_summary.json`.
 
-[`JobSubmitter`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/workers/dispatch.py) hashes sorted payload JSON;
+[`JobSubmitter`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/workers/dispatch.py) hashes sorted payload JSON;
 resubmitting the same payload addresses the same row. The ledger also offers
 package-specific GovInfo keys. Changing an output path, explicit default, or
 attempt/part field can intentionally change generic job identity.
 Celery transports job IDs; SQLite remains the durable lifecycle record.
 
-[`FailureClassifier`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/workers/failures.py) distinguishes transient
+[`FailureClassifier`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/workers/failures.py) distinguishes transient
 network/429/5xx, locking, cluster, and other retryable errors.
-[`JobRecoveryService`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/workers/maintenance.py) recovers stale work,
+[`JobRecoveryService`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/workers/maintenance.py) recovers stale work,
 checks active workers, and budgets orphan redispatch; it does not make every
 failure retryable. Retention protects unfinished-job dependencies, prunes
 terminal job streams/archives, and preserves ingest-window coverage history.
@@ -314,7 +356,7 @@ transaction spanning HTTP, SQLite, Redis, broker, and search server.
 
 ## GovInfo acquisition
 
-[`GovInfoDiscovery`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/ingest/govinfo.py) supports `BILLSTATUS`,
+[`GovInfoDiscovery`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/ingest/govinfo.py) supports `BILLSTATUS`,
 `BILLSUM`, and `BILLS`, and the eight standard bill/resolution type slugs.
 It can construct measure/text package descriptors, probe availability, or
 enumerate official JSON directories with HTML-listing fallback.
@@ -340,7 +382,7 @@ not a global automatic cache-invalidation system.
 
 ### XML adapters and worker stages
 
-[`GovInfoPackageRunner`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/workers/govinfo_runner.py) claims a package,
+[`GovInfoPackageRunner`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/workers/govinfo_runner.py) claims a package,
 downloads it, chooses an adapter, marks the manifest parsed, archives the
 normalized record using **package ID** within an immutable artifact/parser/check
 snapshot directory, publishes it, creates
@@ -368,21 +410,21 @@ stores the text-version record under its own ID.
 
 ## GovInfo replay and reconciliation
 
-[`reparse_govinfo.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/scripts/reparse_govinfo.py) selects succeeded
+[`reparse_govinfo.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/scripts/reparse_govinfo.py) selects succeeded
 package jobs by collection/congress, deduplicates package IDs, and can report
 a dry run before requeueing. Re-parsing executes adapters/archive/publication
 again, while the verified local download cache may avoid network access.
 Legacy archives keep their original first payload; new snapshots do not rewrite
 them. A parser change must have a new parser version to distinguish its output.
 
-[`BillReconciler`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/ingest/reconciliation.py) groups canonical parent
+[`BillReconciler`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/ingest/reconciliation.py) groups canonical parent
 bill identities, including legacy introduction-date suffixes. Conflicting
 Congress/type/number attributes or incompatible introduction identities are
 errors, not permission to combine different records. Text-version IDs are excluded.
-[`SourcePolicy`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/config/source_policy.py) centralizes authority:
+[`SourcePolicy`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/config/source_policy.py) centralizes authority:
 BILLSTATUS, Congress API, then BILLSUM, except summaries prefer BILLSUM.
 
-[`SnapshotEvidence`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/ingest/source_contract.py) requires a known parent
+[`SnapshotEvidence`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/ingest/source_contract.py) requires a known parent
 source, an unambiguous timezone-aware source version, and fields actually present
 in the record. BILLSTATUS certifies only present XML containers, including
 explicitly empty containers, using document-level `updateDate` and, when present,
@@ -429,8 +471,8 @@ field authority are audit data, not implicitly searchable serving fields.
 
 ## Voteview CSV ingestion
 
-[`ingest_votes.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/scripts/ingest_votes.py) creates the rollcall mapping,
-then uses [`VoteIngestor`](https://github.com/hbeychaner/usa-congress-monitor/blob/c498052d0cddb0335b7581743d748cefbc287ee2/cdm/ingest/voteview.py) to ingest both chambers.
+[`ingest_votes.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/scripts/ingest_votes.py) creates the rollcall mapping,
+then uses [`VoteIngestor`](https://github.com/hbeychaner/usa-congress-monitor/blob/e738d4e796bdb8bdc10d96195d72eb72546c74a0/cdm/ingest/voteview.py) to ingest both chambers.
 By default it covers Congress 113 through a year-derived current Congress:
 
 ```bash

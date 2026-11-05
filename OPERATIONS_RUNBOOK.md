@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/874f7443c65e23c1ac1058618a1ae94423bab517/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/02956d80c48a8064cfd484eb00e4e5ace29dadee/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
 
 # Operations Runbook
 
@@ -7,7 +7,7 @@ for the Congress Tracker workers and durable job ledger.
 
 ## Health Check
 
-The finite [local release closeout](https://github.com/hbeychaner/usa-congress-monitor/blob/874f7443c65e23c1ac1058618a1ae94423bab517/documentation/IMPLEMENTATION_PLAN.md#fixed-local-release-closeout)
+The finite [local release closeout](https://github.com/hbeychaner/usa-congress-monitor/blob/02956d80c48a8064cfd484eb00e4e5ace29dadee/documentation/IMPLEMENTATION_PLAN.md#fixed-local-release-closeout)
 tracks content/freshness, analytics, the real 24-hour observation, recovery and
 final disposition. A ready API or passing isolated fixture does not close those
 gates.
@@ -352,7 +352,7 @@ Additive mapping fields cannot simply be removed for rollback.
 ### Bounded Live Schema and Source Repair
 
 This is a separately approved operation, not part of the staging command.
-The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/874f7443c65e23c1ac1058618a1ae94423bab517/scripts/repair_graph_sources.py) exposes only
+The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/02956d80c48a8064cfd484eb00e4e5ace29dadee/scripts/repair_graph_sources.py) exposes only
 `prepare`, `apply` and `rollback`; it cannot publish graph pointers.
 
 ```bash
@@ -404,7 +404,7 @@ does not certify replica protection.
 
 ### Sealed Voting-Only Graph Promotion
 
-The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/874f7443c65e23c1ac1058618a1ae94423bab517/scripts/promote_voting_graph.py) is distinct from ordinary
+The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/02956d80c48a8064cfd484eb00e4e5ace29dadee/scripts/promote_voting_graph.py) is distinct from ordinary
 graph builds. Its `stage`, `accept`, `publish` and `rollback` operations are
 restricted to the gate-one voting candidate and the successfully applied
 gate-two source repair. Keep the worker hold in effect throughout.
@@ -480,7 +480,7 @@ Repeat the real API/browser check without pointer pinning after publication.
 
 ## Controlled Pipeline Acceptance
 
-The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/874f7443c65e23c1ac1058618a1ae94423bab517/.github/workflows/contracts.yml) runs explicitly
+The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/02956d80c48a8064cfd484eb00e4e5ace29dadee/.github/workflows/contracts.yml) runs explicitly
 selected synthetic suites against disposable Elasticsearch 9.3.1 and Redis 7.
 It does not run the broader integration directory, which includes upstream API
 tests. Never point these suites at production or an existing source-data cluster.

@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/e61f90892bbe8d87dabaace5d60039bddd2f2cae/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/fc6fdb261ecbdf47232609c92baa51edc90514e7/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
 
 # Operations Runbook
 
@@ -7,7 +7,7 @@ for the Congress Tracker workers and durable job ledger.
 
 ## Health Check
 
-The finite [local release closeout](https://github.com/hbeychaner/usa-congress-monitor/blob/e61f90892bbe8d87dabaace5d60039bddd2f2cae/documentation/IMPLEMENTATION_PLAN.md#fixed-local-release-closeout)
+The finite [local release closeout](https://github.com/hbeychaner/usa-congress-monitor/blob/fc6fdb261ecbdf47232609c92baa51edc90514e7/documentation/IMPLEMENTATION_PLAN.md#fixed-local-release-closeout)
 tracks content/freshness, analytics, the real 24-hour observation, recovery and
 final disposition. A ready API or passing isolated fixture does not close those
 gates.
@@ -27,6 +27,33 @@ law projections, before proposing create-only ingest. A missing
 `source_checked_at` is unknown freshness, not proof that a document is absent or
 stale. Preserve captured catalog pages and their provenance; do not stamp
 individual records as source-checked merely because a collection count matches.
+
+### Resuming bounded missing-only content recovery
+
+Keep identity creation, content acquisition and serving publication separate.
+Create-only replay must finish with exact readback and proof that original
+document versions are unchanged; metadata presence is not detail/text recovery.
+Never restart acknowledged replay to enrich those records.
+
+For a sealed acquisition queue:
+
+1. Retain the immutable candidate roster, code/config seals, request journal,
+   successful-response cache, archived records and failure dispositions. Resume
+   the same execution only with matching seals; preserve failed executions.
+2. Verify there is no second producer. Reuse the shared upstream rate limiter;
+   extra HTTP threads cannot increase the allowed request budget. Resume cached
+   responses and staged IDs without redownloading successful work.
+3. Check persisted request/deadline limits, disk reserve and RSS before dispatch.
+   Keep the host awake, monitor checkpoint progress and stop on safety guards.
+   Do not reset counters or extend deadlines silently to force completion.
+4. Defer hydration's automatic text fetch when using a separate public downloader.
+   Never forward API credentials to public text hosts. Retain each available
+   version and explicit unsupported, extraction or download failures; an empty
+   version listing alone does not prove historical text is unavailable.
+5. Treat archive checkpoints as staged acquisition, not indexed coverage.
+   Publish only the owned identity scope using fresh source/version checks,
+   conditional writes, exact readback and actual API acceptance. Keep original
+   records unchanged and reconcile changed analytics inputs before certification.
 
 Run the read-only health check before and after maintenance:
 
@@ -368,7 +395,7 @@ Additive mapping fields cannot simply be removed for rollback.
 ### Bounded Live Schema and Source Repair
 
 This is a separately approved operation, not part of the staging command.
-The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/e61f90892bbe8d87dabaace5d60039bddd2f2cae/scripts/repair_graph_sources.py) exposes only
+The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/fc6fdb261ecbdf47232609c92baa51edc90514e7/scripts/repair_graph_sources.py) exposes only
 `prepare`, `apply` and `rollback`; it cannot publish graph pointers.
 
 ```bash
@@ -420,7 +447,7 @@ does not certify replica protection.
 
 ### Sealed Voting-Only Graph Promotion
 
-The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/e61f90892bbe8d87dabaace5d60039bddd2f2cae/scripts/promote_voting_graph.py) is distinct from ordinary
+The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/fc6fdb261ecbdf47232609c92baa51edc90514e7/scripts/promote_voting_graph.py) is distinct from ordinary
 graph builds. Its `stage`, `accept`, `publish` and `rollback` operations are
 restricted to the gate-one voting candidate and the successfully applied
 gate-two source repair. Keep the worker hold in effect throughout.
@@ -496,7 +523,7 @@ Repeat the real API/browser check without pointer pinning after publication.
 
 ## Controlled Pipeline Acceptance
 
-The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/e61f90892bbe8d87dabaace5d60039bddd2f2cae/.github/workflows/contracts.yml) runs explicitly
+The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/fc6fdb261ecbdf47232609c92baa51edc90514e7/.github/workflows/contracts.yml) runs explicitly
 selected synthetic suites against disposable Elasticsearch 9.3.1 and Redis 7.
 It does not run the broader integration directory, which includes upstream API
 tests. Never point these suites at production or an existing source-data cluster.

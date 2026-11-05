@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/942efb355e89112606680c3a62e72d38232fddfc/documentation/reference/visuals.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/ecbe70753201f60ae176ea78dab1377e6550a2e8/documentation/reference/visuals.md). Edit the repository source, not this wiki copy.
 
 # Visual atlas
 
@@ -8,7 +8,7 @@ coverage. C4 context, containers, and components are different zoom levels.
 
 ## backend-components
 
-[Editable Mermaid source](https://github.com/hbeychaner/usa-congress-monitor/blob/942efb355e89112606680c3a62e72d38232fddfc/documentation/diagrams/backend-components.mmd)
+[Editable Mermaid source](https://github.com/hbeychaner/usa-congress-monitor/blob/ecbe70753201f60ae176ea78dab1377e6550a2e8/documentation/diagrams/backend-components.mmd)
 
 ```mermaid
 ---
@@ -55,7 +55,7 @@ flowchart LR
 
 ## bill-request-sequence
 
-[Editable Mermaid source](https://github.com/hbeychaner/usa-congress-monitor/blob/942efb355e89112606680c3a62e72d38232fddfc/documentation/diagrams/bill-request-sequence.mmd)
+[Editable Mermaid source](https://github.com/hbeychaner/usa-congress-monitor/blob/ecbe70753201f60ae176ea78dab1377e6550a2e8/documentation/diagrams/bill-request-sequence.mmd)
 
 ```mermaid
 sequenceDiagram
@@ -93,7 +93,7 @@ sequenceDiagram
 
 ## data-model
 
-[Editable Mermaid source](https://github.com/hbeychaner/usa-congress-monitor/blob/942efb355e89112606680c3a62e72d38232fddfc/documentation/diagrams/data-model.mmd)
+[Editable Mermaid source](https://github.com/hbeychaner/usa-congress-monitor/blob/ecbe70753201f60ae176ea78dab1377e6550a2e8/documentation/diagrams/data-model.mmd)
 
 ```mermaid
 ---
@@ -138,7 +138,7 @@ flowchart LR
 
 ## deployment
 
-[Editable Mermaid source](https://github.com/hbeychaner/usa-congress-monitor/blob/942efb355e89112606680c3a62e72d38232fddfc/documentation/diagrams/deployment.mmd)
+[Editable Mermaid source](https://github.com/hbeychaner/usa-congress-monitor/blob/ecbe70753201f60ae176ea78dab1377e6550a2e8/documentation/diagrams/deployment.mmd)
 
 ```mermaid
 flowchart TB
@@ -187,7 +187,7 @@ flowchart TB
 
 ## ingest-dataflow
 
-[Editable Mermaid source](https://github.com/hbeychaner/usa-congress-monitor/blob/942efb355e89112606680c3a62e72d38232fddfc/documentation/diagrams/ingest-dataflow.mmd)
+[Editable Mermaid source](https://github.com/hbeychaner/usa-congress-monitor/blob/ecbe70753201f60ae176ea78dab1377e6550a2e8/documentation/diagrams/ingest-dataflow.mmd)
 
 ```mermaid
 ---
@@ -242,7 +242,7 @@ flowchart TB
 
 ## system-context
 
-[Editable Mermaid source](https://github.com/hbeychaner/usa-congress-monitor/blob/942efb355e89112606680c3a62e72d38232fddfc/documentation/diagrams/system-context.mmd)
+[Editable Mermaid source](https://github.com/hbeychaner/usa-congress-monitor/blob/ecbe70753201f60ae176ea78dab1377e6550a2e8/documentation/diagrams/system-context.mmd)
 
 ```mermaid
 ---
@@ -279,7 +279,7 @@ flowchart LR
 
 ## worker-architecture
 
-[Editable Mermaid source](https://github.com/hbeychaner/usa-congress-monitor/blob/942efb355e89112606680c3a62e72d38232fddfc/worker-architecture.mmd)
+[Editable Mermaid source](https://github.com/hbeychaner/usa-congress-monitor/blob/ecbe70753201f60ae176ea78dab1377e6550a2e8/worker-architecture.mmd)
 
 ```mermaid
 ---

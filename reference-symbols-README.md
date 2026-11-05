@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/ecbe70753201f60ae176ea78dab1377e6550a2e8/documentation/reference/symbols/README.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/d7fef88d400b2a96ea9241e0da2d7ee3a0bf709f/documentation/reference/symbols/README.md). Edit the repository source, not this wiki copy.
 
 # Source symbol index
 
@@ -16,23 +16,23 @@ remain authoritative in source. Follow the narrative chapters for intent.
 
 | Area | Files | Declarations |
 |---|---:|---:|
-| [backend](reference-symbols-backend) | 40 | 410 |
+| [backend](reference-symbols-backend) | 40 | 409 |
 | [composition](reference-symbols-composition) | 2 | 30 |
-| [config](reference-symbols-config) | 10 | 280 |
+| [config](reference-symbols-config) | 10 | 283 |
 | [contracts](reference-symbols-contracts) | 7 | 582 |
 | [data_collection](reference-symbols-data_collection) | 23 | 63 |
 | [deployment](reference-symbols-deployment) | 2 | 49 |
 | [frontend](reference-symbols-frontend) | 51 | 2105 |
-| [graph](reference-symbols-graph) | 11 | 423 |
+| [graph](reference-symbols-graph) | 11 | 430 |
 | [ingest](reference-symbols-ingest) | 19 | 740 |
 | [jobs](reference-symbols-jobs) | 4 | 161 |
 | [models](reference-symbols-models) | 15 | 870 |
 | [perspectives](reference-symbols-perspectives) | 13 | 190 |
 | [scripts](reference-symbols-scripts) | 27 | 123 |
-| [store](reference-symbols-store) | 13 | 242 |
+| [store](reference-symbols-store) | 14 | 254 |
 | [tools](reference-symbols-tools) | 4 | 105 |
 | [topics](reference-symbols-topics) | 3 | 55 |
 | [utils](reference-symbols-utils) | 15 | 206 |
 | [workers](reference-symbols-workers) | 14 | 205 |
 
-Total: 273 source files; 6839 declarations.
+Total: 274 source files; 6860 declarations.

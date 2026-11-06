@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/253920b72d420fb6545b8660e2332456e1dfaa98/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/9723ac037ecef94fb73a0f4586bd08c5945c0a1f/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
 
 # Operations Runbook
 
@@ -7,7 +7,7 @@ for the Congress Tracker workers and durable job ledger.
 
 ## Health Check
 
-The finite [local release closeout](https://github.com/hbeychaner/usa-congress-monitor/blob/253920b72d420fb6545b8660e2332456e1dfaa98/documentation/IMPLEMENTATION_PLAN.md#fixed-local-release-closeout)
+The finite [local release closeout](https://github.com/hbeychaner/usa-congress-monitor/blob/9723ac037ecef94fb73a0f4586bd08c5945c0a1f/documentation/IMPLEMENTATION_PLAN.md#fixed-local-release-closeout)
 tracks content/freshness, analytics, the real 24-hour observation, recovery and
 final disposition. A ready API or passing isolated fixture does not close those
 gates.
@@ -61,23 +61,82 @@ For a sealed acquisition queue:
    records must not produce a complete-content certificate or a successful final
    exit. New unexpected consecutive failures still trigger investigation.
 
-Run the read-only health check before and after maintenance:
+### Backup and actual recovery boundaries
+
+Back up indices, alias inventory, ledger, record archives and published model
+artifacts separately. A consistent backup is not proof of restoration, and an
+API restart is not broker-volume or independent-host disaster recovery.
+Measure the full recovery interval, including diagnosis; a shorter, separate
+restart exercise cannot certify a later incident's recovery time.
+
+Elasticsearch 9 can omit dense vectors from ordinary `_source` retrieval.
+Export with `source_exclude_vectors=False`; verify the resulting source rather
+than assuming a default scan contains embeddings. For exact vector readback,
+owned restore targets use `index.mapping.exclude_source_vectors=False`.
+Preserve index mappings/settings and alias inventory separately. Never restore
+over serving indices or attach serving aliases to a test target.
+
+Restore model artifacts into an owned scratch directory, preserving relative
+paths, then verify every file's size/hash against the published manifest.
+Retain the archive after retiring only that verified scratch directory.
+Keep source/version and protected-ledger-row preservation checks separate from
+restore success. Resource-guarded partial restoration is a failure, even when
+every acknowledged record in the partial target verifies exactly.
+
+
+### Live SQLite operating boundary
+
+Keep all live ledger operations inside Docker while the managed stack is
+running. Do not mix host-native SQLite connections with container writers on the
+same bind-mounted WAL ledger, including read-only diagnostics and backups.
+Readiness/stack checks do not require a second ledger runtime:
 
 ```sh
-make health-check
-uv run python scripts/health_check.py --json
+make stack-status
+curl --fail http://127.0.0.1:8000/ready
 ```
 
-A healthy report requires `jobs`, `celery`, `redis`, and `opensearch` to be
-`ok`. Warnings may remain for historical audit rows, but every category must
-have an explicit disposition. `actionable_failure_count` is the count to use
-for the maintenance decision; expected denormalized-summary rows are excluded.
+The legacy `make status`, `make health-check`, and direct
+`scripts/job_status.py`/`scripts/health_check.py` commands open the native
+ledger. **Do not run them against a Docker-managed live ledger.** They also
+materialize job rows and are not qualified within the small API container's
+memory budget; do not merely wrap the full scripts in `docker exec`.
+Use bounded Docker-side ledger queries and independently check the existing
+worker/broker and serving API. Readiness alone is not a queue, source freshness,
+restore or sustained-operation certificate. Keep historical failed job rows and
+their explicit dispositions rather than clearing them for a green report.
 
-Verify the ledger independently when investigating corruption:
+For an independent live integrity check, use a lightweight Docker-side reader:
 
 ```sh
-uv run python -c 'from sqlalchemy import text; from cdm.config import get_config; from cdm.jobs.store import JobStore; s=JobStore(get_config().ledger.job_db_path); print(s.engine.connect().execute(text("PRAGMA integrity_check")).scalar_one())'
+docker compose -f docker-compose.fullstack.yml exec -T backend \
+  python - <<'PY'
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+
+from cdm.config import get_config
+
+path = Path(get_config().ledger.job_db_path).resolve()
+with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as connection:
+    result = connection.execute("PRAGMA integrity_check").fetchall()
+if result != [("ok",)]:
+    raise RuntimeError(f"Ledger integrity check failed: {result}")
+print("ok")
+PY
 ```
+
+Schedule full integrity scans around maintenance, not alongside a sustained-load
+acceptance run; even read-only diagnostics consume memory and I/O.
+
+Stop all ledger writers before replacement/restoration, preserve the current
+file and sidecars, and verify a current consistent backup before replacing any
+inode. Never overwrite the ledger from an older backup to hide corruption.
+After recovery, check full integrity, protected original rows, exact interrupted
+job identity/payload, terminal status, indexed sources and pending stream entries.
+Native access to a closed offline snapshot is different from native access to
+the shared live WAL file. Keep full scans and heavyweight diagnostic imports out
+of tightly allocated serving containers.
 
 ## Restart
 
@@ -87,7 +146,7 @@ Compose is the sole supported managed local stack:
 ```sh
 make up
 make stack-status
-make health-check
+curl --fail http://127.0.0.1:8000/ready
 ```
 
 `make services`/`make start`/`make stack-up` are aliases for that path.
@@ -176,7 +235,7 @@ time/ownership and absence; a completed bootout is not proof that all children
 are gone. Suspended old-code processes must not be blindly resumed with
 `SIGCONT`. Stop and investigate unexpected live identities rather than running
 process-name kills or retrying teardown without checking its effects.
-Use `make up`, `make stack-status`, and `make health-check` afterward. The old
+Use `make up`, `make stack-status`, and the Docker-side checks above afterward. The old
 native targets now fail with this migration guidance; no agent is uninstalled
 or service switched by an ordinary startup/test run.
 
@@ -220,7 +279,8 @@ Before requeueing exhausted jobs, create a timestamped ledger backup:
 
 ```sh
 backup="data/jobs.sqlite3.pre-recovery-$(date -u +%Y%m%dT%H%M%SZ)"
-uv run python - data/jobs.sqlite3 "$backup" <<'PY'
+docker compose -f docker-compose.fullstack.yml exec -T backend \
+  python - data/jobs.sqlite3 "$backup" <<'PY'
 import sqlite3
 import sys
 from contextlib import closing
@@ -246,14 +306,16 @@ files are not automatically an atomic cross-store snapshot. Preserve each
 archive's `records.sqlite3` with the same backup API. This is not a replacement
 for Elasticsearch index/alias/model-artifact backups.
 
+Run the online backup in the existing container, not through a native connection
+to its live WAL file. The resulting closed snapshot may be inspected offline.
+
 Use the recovery task for stale worker messages and transient failures. It is
 single-flight and rate-limited; do not bulk requeue vendor 4xx, malformed XML,
 validation, disk-I/O, or expected non-indexed failures.
 
-```sh
-uv run python scripts/job_status.py
-uv run python scripts/health_check.py --json
-```
+Check only the relevant job identities through bounded Docker-side reads.
+Do not invoke the native full-ledger status/health scripts while Docker writers
+are active.
 
 For acknowledged Redis streams, replay from the durable `records.sqlite3`
 archive or re-ingest the source package. Do not blindly redispatch an index job
@@ -401,7 +463,7 @@ Additive mapping fields cannot simply be removed for rollback.
 ### Bounded Live Schema and Source Repair
 
 This is a separately approved operation, not part of the staging command.
-The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/253920b72d420fb6545b8660e2332456e1dfaa98/scripts/repair_graph_sources.py) exposes only
+The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/9723ac037ecef94fb73a0f4586bd08c5945c0a1f/scripts/repair_graph_sources.py) exposes only
 `prepare`, `apply` and `rollback`; it cannot publish graph pointers.
 
 ```bash
@@ -453,7 +515,7 @@ does not certify replica protection.
 
 ### Sealed Voting-Only Graph Promotion
 
-The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/253920b72d420fb6545b8660e2332456e1dfaa98/scripts/promote_voting_graph.py) is distinct from ordinary
+The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/9723ac037ecef94fb73a0f4586bd08c5945c0a1f/scripts/promote_voting_graph.py) is distinct from ordinary
 graph builds. Its `stage`, `accept`, `publish` and `rollback` operations are
 restricted to the gate-one voting candidate and the successfully applied
 gate-two source repair. Keep the worker hold in effect throughout.
@@ -529,7 +591,7 @@ Repeat the real API/browser check without pointer pinning after publication.
 
 ## Controlled Pipeline Acceptance
 
-The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/253920b72d420fb6545b8660e2332456e1dfaa98/.github/workflows/contracts.yml) runs explicitly
+The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/9723ac037ecef94fb73a0f4586bd08c5945c0a1f/.github/workflows/contracts.yml) runs explicitly
 selected synthetic suites against disposable Elasticsearch 9.3.1 and Redis 7.
 It does not run the broader integration directory, which includes upstream API
 tests. Never point these suites at production or an existing source-data cluster.

@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/7e03938872a438725983f473456121cc78a6b184/documentation/reference/symbols/README.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/413231f49756c5d8f008b34847d7e012c0718e62/documentation/reference/symbols/README.md). Edit the repository source, not this wiki copy.
 
 # Source symbol index
 
@@ -18,7 +18,7 @@ remain authoritative in source. Follow the narrative chapters for intent.
 |---|---:|---:|
 | [backend](reference-symbols-backend) | 40 | 409 |
 | [composition](reference-symbols-composition) | 2 | 30 |
-| [config](reference-symbols-config) | 10 | 283 |
+| [config](reference-symbols-config) | 10 | 290 |
 | [contracts](reference-symbols-contracts) | 7 | 584 |
 | [data_collection](reference-symbols-data_collection) | 23 | 63 |
 | [deployment](reference-symbols-deployment) | 2 | 49 |
@@ -32,7 +32,7 @@ remain authoritative in source. Follow the narrative chapters for intent.
 | [store](reference-symbols-store) | 14 | 254 |
 | [tools](reference-symbols-tools) | 4 | 105 |
 | [topics](reference-symbols-topics) | 3 | 55 |
-| [utils](reference-symbols-utils) | 15 | 206 |
+| [utils](reference-symbols-utils) | 15 | 211 |
 | [workers](reference-symbols-workers) | 14 | 205 |
 
-Total: 274 source files; 6868 declarations.
+Total: 274 source files; 6880 declarations.

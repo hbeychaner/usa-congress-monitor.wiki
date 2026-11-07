@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/documentation/guides/analytics.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/documentation/guides/analytics.md). Edit the repository source, not this wiki copy.
 
 # Analytics: embeddings, topics, perspectives, and graphs
 
@@ -24,14 +24,21 @@ Exhaustive declarations are indexed in [utils](reference-symbols-utils),
 | Party perspectives | Policy-bill text grouped by topic and Congress | Textual approaches, party contrasts, evidence, and bipartisan indicators. |
 | Member graph | Sponsorship, roll calls, topic assignments | Separate collaboration, voting, and topic-profile neighbor signals. |
 
-Source entry points are [TopicModeler](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/topic_modeler.py),
-[MetasubjectBuilder](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/metasubjects.py),
-[PerspectiveRunner](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/perspectives/runner.py), and
-[GraphBuildJob](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/graph/job.py).
-[WorkerContainer](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/workers/runtime.py) constructs execution collaborators;
-[Container](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/container.py) owns lightweight reads and durable submission.
+Source entry points are [TopicModeler](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/topic_modeler.py),
+[MetasubjectBuilder](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/metasubjects.py),
+[PerspectiveRunner](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/perspectives/runner.py), and
+[GraphBuildJob](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/graph/job.py).
+[WorkerContainer](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/workers/runtime.py) constructs execution collaborators;
+[Container](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/container.py) owns lightweight reads and durable submission.
+It inherits ingestion/indexing/maintenance construction from
+[OperationsContainer](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/workers/operations.py). Celery registers
+[analytics_tasks](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/workers/analytics_tasks.py) before the prefork pool
+starts only when the worker consumes the configured analytics queue. The
+broker-facing `cdm.workers.tasks.run_analytics_job` name, queue, time limits,
+heartbeat and retry behavior are unchanged; operational workers no longer load
+the unrelated training libraries.
 Default model/threshold values live in
-[app_config.py](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/config/app_config.py); command-line flags can override
+[app_config.py](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/config/app_config.py); command-line flags can override
 some training values.
 
 ## Serving availability and lineage
@@ -108,7 +115,7 @@ errors still fail the build rather than being hidden as a successful fallback.
 
 ## 1. Corpus construction and cached embeddings
 
-[build_topic_documents](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/topic_modeler.py#L162) converts search hits
+[build_topic_documents](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/topic_modeler.py#L162) converts search hits
 to `TopicDocument` objects. For each bill it:
 
 - strips HTML tags, unescapes HTML, and collapses whitespace;
@@ -124,13 +131,13 @@ Consequently, a bill without a usable title/summary can still contribute subject
 terms. These inputs are not the complete operative bill text. Natural-language
 embedding input and lemma-preferred keyword input are intentionally different.
 
-[TopicDocument.embedding_input](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/topic_modeler.py#L105) returns
+[TopicDocument.embedding_input](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/topic_modeler.py#L105) returns
 `embed_text` when available, otherwise `text`.
-[TopicModeler._embed](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/topic_modeler.py#L226) uses `CachedEmbedder`
+[TopicModeler._embed](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/topic_modeler.py#L226) uses `CachedEmbedder`
 when an embedding store is injected; the configured default transformer is
 `all-mpnet-base-v2`.
 
-[CachedEmbedder.embed](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/cached_embedder.py#L35) computes content
+[CachedEmbedder.embed](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/cached_embedder.py#L35) computes content
 hashes, fetches fresh vectors, encodes only misses, and writes each completed
 chunk. Its default encoding chunk is 2,048 documents. The store's configured
 write batch size is separate (`embedding_batch_docs`, default 500).
@@ -138,10 +145,10 @@ Output vectors are reordered to the original input job sequence.
 A failed run can reuse previously persisted chunks on the next attempt.
 
 Persistence is an Elasticsearch index, not a local NumPy cache:
-[Container.embedding_store](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/container.py) combines
+[Container.embedding_store](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/container.py) combines
 `ElasticConfig.embeddings_index` (default `congress-embeddings`) with the SHA-256
 of the model name through
-[EmbeddingStore.namespace](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/store/embedding_store.py).
+[EmbeddingStore.namespace](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/store/embedding_store.py).
 The resulting model-owned index has validated model/dimension mapping metadata.
 Document IDs are bill IDs. Records carry model, content hash, embedding timestamp,
 and a cosine-indexed dense vector. The hash includes `model + "\0" + text`.
@@ -154,19 +161,19 @@ relabeled or accepted as model-owned training caches.
 `EmbeddingStore.similar` performs kNN from an existing cached vector, excludes
 the query document, and does not encode missing query bills. Similarity reads use
 the published run's cache/model identity when a validated run exists.
-[SimilarBillService.similar](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/backend/services/similar_bill_service.py)
+[SimilarBillService.similar](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/backend/services/similar_bill_service.py)
 adds indexed bill metadata for the API.
 
 ## 2. Topic fitting, assignment, labels, and trends
 
-[scripts/train_topic_model.py](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/scripts/train_topic_model.py) submits a
+[scripts/train_topic_model.py](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/scripts/train_topic_model.py) submits a
 durable training job; the execution worker runs
-[TopicTrainingJob](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/topics/training.py). Its `_fetch` scans the bill read alias
+[TopicTrainingJob](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/topics/training.py). Its `_fetch` scans the bill read alias
 for `source_type=bill` with `congress >= --min-congress`; the default is 113.
 This intentionally excludes earlier title-dominated Congresses unless overridden.
 `--max-docs` caps the scanned corpus and is intended for bounded experiments.
 
-[TopicModeler.fit](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/topic_modeler.py#L248) creates BERTopic with:
+[TopicModeler.fit](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/topic_modeler.py#L248) creates BERTopic with:
 
 - supplied sentence embeddings;
 - `CountVectorizer` English plus legislative stopwords;
@@ -181,26 +188,26 @@ The `_assignments` adapter uses zero if the library supplies no probability and
 takes the maximum if a per-document vector is supplied. These values should not
 be described as calibrated policy-classification confidence.
 
-[TopicModeler.transform](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/topic_modeler.py#L282) assigns new documents
+[TopicModeler.transform](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/topic_modeler.py#L282) assigns new documents
 without refitting. It exists as a callable utility; the batch training script
 performs a fresh `fit`, not online `partial_fit`.
 The transform method encodes directly rather than using `_embed`'s cache path.
 
 `topic_summaries` produces IDs, sizes, deduplicated top words, and keyword-derived
-names. [dedupe_terms / keyword_label](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/topic_terms.py) are shared
+names. [dedupe_terms / keyword_label](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/topic_terms.py) are shared
 label cleanup helpers. Topic numbers belong to a model version; they are not a
 stable taxonomy identifier across refits.
 
-[TopicLabeler.label_topics](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/topic_labeler.py) optionally creates
+[TopicLabeler.label_topics](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/topic_labeler.py) optionally creates
 human-readable titles from keywords and representative documents. Outliers are
 not named as ordinary topics. `--no-llm-labels` keeps keyword-based labels.
-[OllamaClient](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/ollama_client.py) probes `/api/tags` and sends
+[OllamaClient](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/ollama_client.py) probes `/api/tags` and sends
 non-streaming `/api/chat` requests to the configured endpoint. Failures return an
 empty response to callers, which use their naming fallback.
 Default URL/model are `http://localhost:11434` / `llama3.1`; this remains
 configuration, not a guarantee of local execution in every deployment.
 
-[TopicModeler.topics_over_time](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/topic_modeler.py#L291) analyzes
+[TopicModeler.topics_over_time](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/topic_modeler.py#L291) analyzes
 dated fitted documents, using `--nr-bins` (default 60).
 Missing timestamps are excluded, and no dated documents is an error.
 These BERTopic time bins are not the fixed calendar-quarter bins used for
@@ -230,9 +237,9 @@ Its `_actions` constructs the versioned bulk writes to `ElasticConfig.analysis_i
 
 Topic, assignment, and trend IDs include the model version, so versions can
 coexist. Bulk errors fail the run before publication.
-[`TopicPublicationStore`](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/store/topic_publication.py) writes a validated
+[`TopicPublicationStore`](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/store/topic_publication.py) writes a validated
 complete-run manifest and compare-and-swaps the `topic-model:published` pointer.
-[`TopicService.latest_model_version`](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/backend/services/topic_service.py)
+[`TopicService.latest_model_version`](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/backend/services/topic_service.py)
 reads that pointer, not the newest row by `trained_at`. Partial/capped runs and
 legacy generations without a validated manifest cannot become current simply
 because topic rows exist. Counts, assignments, group coverage and dated trend
@@ -273,17 +280,17 @@ Congress, session, and displayed roll number, not either source's document ID.
 `get_member_topics` weights topic counts across sponsored/cosponsored bills and
 builds quarterly member trends; it can inspect at most 5,000 linked bills.
 Subject/policy-area weights come from
-[SubjectService](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/backend/services/subject_service.py), independently
+[SubjectService](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/backend/services/subject_service.py), independently
 of learned assignments.
 
 ## 3. Broad metasubjects and stable-ID matching
 
-[MetasubjectBuilder.build](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/metasubjects.py#L169) removes outlier
+[MetasubjectBuilder.build](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/metasubjects.py#L169) removes outlier
 topics, normalizes topic vectors, and groups them with average-linkage,
 cosine-distance agglomerative clustering. It targets 30 groups by default, capped
 by the number of topics. Group centroids are normalized, topic-size-weighted means.
 
-[StableIdMatcher.match](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/metasubjects.py#L108) uses a Hungarian
+[StableIdMatcher.match](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/metasubjects.py#L108) uses a Hungarian
 one-to-one assignment against the prior groups' centroid cosine similarities.
 Matches at or above the configured threshold (default 0.85) keep prior IDs.
 Unmatched groups receive new IDs above the previous maximum.
@@ -291,11 +298,11 @@ This is continuity matching, not an assurance of identical semantics.
 
 Matched names normally carry forward, but the default size-ratio limit of 3 can
 trigger renaming. New names come from
-[OllamaMetasubjectNamer](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/metasubject_namer.py), with the largest
+[OllamaMetasubjectNamer](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/metasubject_namer.py), with the largest
 topic's label as fallback. Optional duplicate-name disambiguation can rename
 unpinned groups; hand-set overrides take priority.
 
-[MetasubjectAssigner.assign](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/metasubjects.py#L266) assigns a bill
+[MetasubjectAssigner.assign](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/metasubjects.py#L266) assigns a bill
 to its topic's group when available (`assigned_by=cluster`). Bills without a
 mapped topic, including topic outliers, go to the nearest normalized group
 centroid (`assigned_by=nearest`).
@@ -304,14 +311,14 @@ The default low-confidence threshold is 0.5; such bills remain assigned and get
 `low_confidence=true`. The assigner requires a nonempty group set.
 
 `with_sizes` recounts all assigned bills, including outliers.
-[QuarterlyTrendBuilder.build](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/utils/metasubjects.py#L322) counts
+[QuarterlyTrendBuilder.build](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/utils/metasubjects.py#L322) counts
 dated documents by calendar-quarter start; undated documents contribute to sizes
 but not quarterly trends.
 Metasubject size totals therefore need not equal displayed non-outlier topic totals.
 
 Names can be curated through
-[scripts/set_metasubject_override.py](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/scripts/set_metasubject_override.py).
-[MetasubjectOverrideStore](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/store/metasubject_override_store.py) writes
+[scripts/set_metasubject_override.py](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/scripts/set_metasubject_override.py).
+[MetasubjectOverrideStore](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/store/metasubject_override_store.py) writes
 append-only per-group versions in the separately configured
 `congress-metasubject-overrides` index by default. Clearing appends a tombstone;
 current names are derived from the latest version for each group.
@@ -323,16 +330,16 @@ rewrite already-persisted metasubject names.
 The actual perspective algorithm is lexical TF-IDF/SVD/KMeans, **not** a second
 clustering of cached transformer vectors. Some module descriptions refer to
 embeddings; the executed path is
-[PerspectiveRunner.run](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/perspectives/runner.py#L52) →
-[PerspectiveBuilder.build](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/perspectives/builder.py#L65) →
-[PerspectiveClusterer.cluster](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/perspectives/clustering.py#L76).
+[PerspectiveRunner.run](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/perspectives/runner.py#L52) →
+[PerspectiveBuilder.build](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/perspectives/builder.py#L65) →
+[PerspectiveClusterer.cluster](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/perspectives/clustering.py#L76).
 
 The runner reads latest-model non-outlier bill assignments and one Congress's
 policy corpus. It learns a Congress-wide boilerplate lexicon, groups bills by
 topic, and builds selected topics. By default topics need at least 20 eligible
 bills for selection. Explicit topic IDs select existing groups directly.
 
-[CongressCorpusReader](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/perspectives/corpus.py) scans bills, constructs
+[CongressCorpusReader](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/perspectives/corpus.py) scans bills, constructs
 topic documents for fallback text, and applies `MeasureFilter`.
 Configured resolution types and ceremonial title patterns are excluded.
 Analytical text is the first 30,000 characters of `full_text_lemma`, or the topic
@@ -341,9 +348,9 @@ document text if full text is missing.
 `MemberNameReader` supplies name/state tokens to suppress sponsor-credit language.
 Party labels are not reconstructed for the date of each bill.
 
-[BoilerplateLearner](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/perspectives/boilerplate.py) derives common terms
+[BoilerplateLearner](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/perspectives/boilerplate.py) derives common terms
 across topics in addition to fixed drafting stopwords.
-[Tokenizer](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/perspectives/terms.py#L138) removes boilerplate, normalizes
+[Tokenizer](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/perspectives/terms.py#L138) removes boilerplate, normalizes
 simple plurals, and builds two-to-three-word phrases without crossing configured
 sentence/punctuation breaks. Sponsor names and name/place credits are filtered.
 
@@ -360,17 +367,17 @@ Failed splits can remain in persistence; `PartyService.topic` removes their
 `perspectives` from the served response. Other party evidence is built before
 the split checks and is not equivalent to a passing cluster split.
 
-[DistinctiveTerms.top](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/perspectives/terms.py#L226) ranks binary phrase
+[DistinctiveTerms.top](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/perspectives/terms.py#L226) ranks binary phrase
 presence using smoothed log-odds z-scores, rather than raw term frequency.
-[TermEvidence.describe](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/perspectives/evidence.py#L25) records bill and
+[TermEvidence.describe](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/perspectives/evidence.py#L25) records bill and
 unique-sponsor support plus example bill references. Default requirements are
 five bills and three sponsors; fewer than five surviving display phrases leaves
 the party phrase cloud empty. Each major party needs ten bills for party contrast.
 
-[SubjectContrast.top](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/perspectives/evidence.py#L69) separately ranks CRS
+[SubjectContrast.top](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/perspectives/evidence.py#L69) separately ranks CRS
 subjects overrepresented in a group, with minimum support and near-duplicate
 suppression. `PerspectiveLabeler` names cluster approaches from terms/titles;
-[ApproachSummarizer](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/perspectives/summarizer.py) summarizes supported
+[ApproachSummarizer](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/perspectives/summarizer.py) summarizes supported
 party/bipartisan evidence with Ollama. With LLMs disabled, generated prose is
 empty and keyword labels remain. Neither labels nor summaries establish intent,
 legislative effects, ideology, or factual policy outcomes.
@@ -388,7 +395,7 @@ With at least ten such bills, a topic is bilateral at a bipartisan share >=25%.
 This differs from the perspective-cluster party lean, which is a smoothed
 log-odds difference against the entire topic's known-party bills.
 
-[PartyService.overview](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/backend/services/party_service.py#L25) defaults
+[PartyService.overview](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/backend/services/party_service.py#L25) defaults
 to the newest available analyzed Congress, not necessarily today's Congress.
 Party rankings are by sponsor-party bill count among the persisted analyzed
 topics. `share_of_party` uses that analyzed set, not every bill in Congress.
@@ -396,12 +403,12 @@ The API shows at most 25 ranked topics per party by default.
 
 ### Perspective persistence
 
-[scripts/build_perspectives.py](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/scripts/build_perspectives.py) submits a
+[scripts/build_perspectives.py](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/scripts/build_perspectives.py) submits a
 durable request. `--all-topics` removes the default five-topic limit; normal
 minimum-corpus and stability gates still apply.
-[PerspectiveBuildJob](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/perspectives/job.py) captures each Congress's
+[PerspectiveBuildJob](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/perspectives/job.py) captures each Congress's
 publication snapshot before fitting.
-[`PerspectiveRepository.replace`](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/store/perspective_repository.py)
+[`PerspectiveRepository.replace`](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/store/perspective_repository.py)
 publishes one validated, refreshable document per Congress in the shared
 analysis index, containing the model version, build time and entire result set.
 An absent snapshot uses a create-only write; an existing snapshot requires the
@@ -409,7 +416,7 @@ captured sequence number and primary term. Stale publication fails explicitly.
 Readers cannot observe a deleted/partially rewritten topic set. Publication is
 atomic per Congress, not a transaction spanning multiple Congresses.
 
-[`PerspectiveRepository.read`](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/store/perspective_repository.py)
+[`PerspectiveRepository.read`](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/store/perspective_repository.py)
 prefers that canonical snapshot and falls back to untouched legacy `party_topic`
 records only when no snapshot exists. Legacy selection uses the newest returned
 `built_at` version. Rebuilding with selected topics still replaces the Congress's
@@ -419,7 +426,7 @@ analysis retention must account separately for current snapshot model lineage.
 
 ## 5. Three separate member-graph signals
 
-[BillSignatureReader / RollCallReader](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/graph/store.py) default to
+[BillSignatureReader / RollCallReader](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/graph/store.py) default to
 Congress 113 onward. Graph scores summarize loaded records, not all historical
 relationships. Each builder retains the union of each member's top 50 positive
 neighbors overall and per Congress, preserving candidates for filtered reads.
@@ -427,12 +434,12 @@ Storage uses directed member→neighbor rows even for symmetric scoring formulas
 
 ### Collaboration
 
-[CongressMatrices.add_bill](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/graph/collaboration.py#L47) counts sponsor
+[CongressMatrices.add_bill](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/graph/collaboration.py#L47) counts sponsor
 to cosponsor links in each Congress and increments member activity.
 Shared cosigners contribute `1/(number_of_cosigners-1)` per pair for bills with
 2–100 cosigners; the default cosigning multiplier is 0.25.
 
-[CollaborationGraphBuilder._score](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/graph/collaboration.py#L85) divides
+[CollaborationGraphBuilder._score](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/graph/collaboration.py#L85) divides
 symmetrized sponsor/cosponsor plus weighted cosigning counts by
 `sqrt(activity_i * activity_j) + 3`, capped at 1.
 Edges retain directional sponsored counts and shared-cosigning evidence by
@@ -441,9 +448,9 @@ not proof of personal relationships or endorsement of every final provision.
 
 ### Voting
 
-[AgreementCounts.add_votes](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/graph/voting.py#L37) counts shared yea/nay
+[AgreementCounts.add_votes](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/graph/voting.py#L37) counts shared yea/nay
 votes and agreements; non-cast positions are zeros.
-[VotingGraphBuilder._score](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/graph/voting.py#L88) ranks **party-split**
+[VotingGraphBuilder._score](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/graph/voting.py#L88) ranks **party-split**
 agreement, shrunk toward 0.5 with ten prior votes:
 `(agreed_split + 10 * 0.5) / (shared_split + 10)`.
 Pairs without shared split votes get zero. Edge evidence separately records
@@ -452,7 +459,7 @@ The builder consumes the stored `party_split` flag rather than rederiving it.
 
 ### Topic-profile similarity
 
-[TopicGraphBuilder](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/graph/topics.py#L87) uses non-outlier assignments
+[TopicGraphBuilder](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/graph/topics.py#L87) uses non-outlier assignments
 from the latest topic model. Sponsorship contributes 1, cosponsorship 0.25.
 Counts become `log1p(count) * IDF`, then normalized member vectors.
 IDF is derived from all-time member topic incidence and reused for Congress views.
@@ -462,17 +469,17 @@ an edge. Similar subject matter is not agreement about a policy approach.
 
 ### Publication, API blending, and visualization
 
-[GraphBuildJob.run](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/graph/job.py#L62) builds requested signals, writes
+[GraphBuildJob.run](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/graph/job.py#L62) builds requested signals, writes
 versioned edges, then publishes each signal's pointer through
-[GraphStore.publish](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/graph/store.py#L103).
+[GraphStore.publish](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/graph/store.py#L103).
 The graph index is the configured-name helper's `analysis_graph` family.
 Publication retains prior versions rather than implicitly pruning them; cleanup
 requires an explicit lineage/recovery disposition. A later signal failure can leave earlier signals
 successfully updated: all three are not published as one transaction.
 
-[GraphService](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/backend/services/graph_service.py) reads active pointers
+[GraphService](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/backend/services/graph_service.py) reads active pointers
 and nested Congress scores, capped at 10,000 edge hits.
-[SignalScaler](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/backend/services/neighborhood_service.py#L51) rescales
+[SignalScaler](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/backend/services/neighborhood_service.py#L51) rescales
 collaboration by the candidate maximum, voting above a 0.5 floor, and topic above
 a 0.2 floor. Weighted sums divide by all enabled weights, including an enabled
 signal missing on a pair. This blended score is request-relative, not a universal
@@ -485,7 +492,7 @@ Those overlays use sponsored bills, unlike the broader sponsored/cosponsored
 member-topic profile. `TopicNeighborhoodService` instead selects members with
 at least two sponsored bills in a topic/group/subject and links that selected set.
 
-[MemberGraphView](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/frontend/app/src/components/MemberGraphView.tsx) performs
+[MemberGraphView](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/frontend/app/src/components/MemberGraphView.tsx) performs
 ForceAtlas2 layout and optional Louvain community coloring in the browser.
 Community colors and geometric proximity are presentation calculations on the
 returned subgraph, not persisted party classifications or causal relationships.
@@ -529,7 +536,7 @@ metadata remain unknown, not retrospectively assigned a model from timestamps
 or labels.
 
 
-[VotingGraphPromotion](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/graph/promotion.py) verifies the applied repair
+[VotingGraphPromotion](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/graph/promotion.py) verifies the applied repair
 and sealed candidate, stages create-only edges, captures their exact versions,
 and preserves the complete historical graph. `accept()` validates actual
 desktop/narrow Playwright results and decodes each embedded typed API response
@@ -540,7 +547,7 @@ See the [promotion procedure](OPERATIONS_RUNBOOK#sealed-voting-only-graph-promot
 
 ### Sealed staging and rollback evidence
 
-[GraphBuildJob.stage](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/graph/job.py) returns a typed `StagedGraph`
+[GraphBuildJob.stage](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/graph/job.py) returns a typed `StagedGraph`
 containing the candidate `GraphVersionPointer` and written count, without
 publishing. Candidate edge writes are create-only and require complete
 acknowledgements. The normal `run()` captures a typed pointer snapshot before
@@ -550,7 +557,7 @@ pointer uses its sequence number and primary term. Concurrent publication is an
 explicit conflict, not a last-writer-wins overwrite. Staging alone is not a read-only operation:
 use the repair CLI's isolated rehearsal, not a serving `GraphStore`.
 
-[GraphRepairCapture](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/graph/repair.py) freezes all configured voting
+[GraphRepairCapture](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/graph/repair.py) freezes all configured voting
 inputs, raw pointer before-images, physical metadata and six retained CSVs.
 Typed `StoredDocument` rows preserve IDs, raw source, sequence numbers and primary
 terms. `RepairDiff` distinguishes absent fields from present nulls. Only
@@ -558,7 +565,7 @@ terms. `RepairDiff` distinguishes absent fields from present nulls. Only
 counts may change; unexpected non-null reconstructed metadata fails capture.
 The source capture is bounded at 20,000 documents by default.
 
-[GraphRepairRehearsal](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/graph/repair.py) re-derives and verifies repairs,
+[GraphRepairRehearsal](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/graph/repair.py) re-derives and verifies repairs,
 rejects the captured cluster UUID, and creates fresh owned unaliased scratch
 indices. It checks full source content and scope, unchanged staged pointers,
 exact searchable edge/export counts and finite scores. After simulated isolated
@@ -610,20 +617,20 @@ and original pointer before the ordinary validated compare-and-swap boundary.
 These controllers and their receipts are retained operational evidence, not
 another packaged worker or an automatically enabled scheduling path.
 
-[AnalyticsJobs](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/jobs/analytics.py) submits durable jobs and
-[AnalyticsJobRunner](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/workers/analytics_runner.py) owns worker execution.
-The [topic](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/topics/training.py), [graph](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/graph/job.py) and
-[perspective](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/perspectives/job.py) builders share that lifecycle.
+[AnalyticsJobs](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/jobs/analytics.py) submits durable jobs and
+[AnalyticsJobRunner](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/workers/analytics_runner.py) owns worker execution.
+The [topic](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/topics/training.py), [graph](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/graph/job.py) and
+[perspective](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/perspectives/job.py) builders share that lifecycle.
 SQLite ledger claims, heartbeats, progress and terminal states are authoritative;
 removed PID/JSON status files are not current coordination mechanisms.
 
-[RetirementReporter](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/topics/retirement.py) inventories published
+[RetirementReporter](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/topics/retirement.py) inventories published
 references and retention candidates read-only. Unknown legacy references remain
 explicit; this report does not automatically delete model directories, topic
 versions or embedding entries. Any destructive retention remains separately
 gated.
 
-[GraphHealthChecker.check](https://github.com/hbeychaner/usa-congress-monitor/blob/238361825fba04bd8c533e769d8ea59fe9181e1f/cdm/graph/health.py) checks published pointer
+[GraphHealthChecker.check](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/cdm/graph/health.py) checks published pointer
 presence, edge count, age (warning after nine days), last-build state, and topic
 model drift. Declared mapping compatibility and known Congress scope are
 separate gates. Current pointers support explicit source-model lineage; legacy

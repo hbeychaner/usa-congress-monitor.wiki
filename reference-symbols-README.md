@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/4fe1c2a058c7b56c406a83e91e2c2fc7db16c60b/documentation/reference/symbols/README.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/6e3dea740c78435959b7118ec5fa3330af975791/documentation/reference/symbols/README.md). Edit the repository source, not this wiki copy.
 
 # Source symbol index
 

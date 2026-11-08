@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/6e3dea740c78435959b7118ec5fa3330af975791/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/03f88aad61f1df7d86006ac38f9b2d91cafa93d3/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
 
 # Operations Runbook
 
@@ -7,10 +7,47 @@ for the Congress Tracker workers and durable job ledger.
 
 ## Health Check
 
-The finite [local release closeout](https://github.com/hbeychaner/usa-congress-monitor/blob/6e3dea740c78435959b7118ec5fa3330af975791/documentation/IMPLEMENTATION_PLAN.md#fixed-local-release-closeout)
+The finite [local release closeout](https://github.com/hbeychaner/usa-congress-monitor/blob/03f88aad61f1df7d86006ac38f9b2d91cafa93d3/documentation/IMPLEMENTATION_PLAN.md#fixed-local-release-closeout)
 tracks content/freshness, analytics, the real 24-hour observation, recovery and
 final disposition. A ready API or passing isolated fixture does not close those
 gates.
+
+### Latest local acceptance disposition
+
+The fixed implementation closeout finished on **2026-11-08** with evidence or
+explicit blockers for every gate. It is not an all-history freshness or full
+disaster-recovery certificate.
+
+- **C2 accepted:** the expanded 109,726-input model and current topic, graph
+  and all 707 perspective HTTP contracts remain exact after the day; all five
+  published model-file hashes are unchanged.
+- **C3 passed:** **86,400.149 uninterrupted seconds**, **432,000 offered and
+  completed reads**, zero failures/gaps, **p95 0.343 seconds** against the
+  2-second objective, and **1,440 timed indexing jobs/28,800 records**.
+  The interval ran from **2026-11-07 01:54:45 UTC** to
+  **2026-11-08 01:54:46 UTC**. The 3.779-second maximum request latency is
+  retained; the objective bounds p95, not maximum latency.
+  All **4,319 resource samples** preserve the original safety floors;
+  the original worker/allocation/command remained stable with no restart/OOM.
+  All **1,922** separately accounted warm/stress/timed jobs, exact retained
+  archives, dispatch identities and zero-pending/zero-lag receipts pass.
+  No warm/stress/failed time is added to the qualifying day.
+- **Preservation:** all **371,366 original document versions**, **10,449
+  accepted enriched sources**, **three blocked metadata records** and
+  **628,082 original ledger rows** remain exact; ledger integrity is `ok`.
+  Only accepted, exactly owned test streams/index were retired. Every archive,
+  source seal and failed observation remains retained.
+- **C1 blocked:** two law PDFs exceed the unchanged 32 MiB response bound and
+  one complete cosponsor collection fails upstream. Ordering remains unresolved
+  for 487 representatives; 19,832 Congress 119 records lack document source-check
+  evidence; the 69 pre-93 records do not prove wider historical coverage.
+- **C4 not passed:** the 77.4035-second controlled interruption and exact
+  five-file model restore passed, but a later SQLite incident exceeded
+  15 minutes and full index restoration stopped at the original resource guard.
+  Full-library/broker-volume/off-host recovery remains unproved.
+  Single-host topology blocks independent-host failover, not a waived objective.
+- **C5 complete:** validation and current source-pinned documentation/wiki
+  publication record these distinctions, without another open-ended retry queue.
 
 Index presence and Bill API visibility are separate checks. Shared bill reads
 include bill/law projections with canonical bill identities; law detail reads
@@ -468,7 +505,7 @@ Additive mapping fields cannot simply be removed for rollback.
 ### Bounded Live Schema and Source Repair
 
 This is a separately approved operation, not part of the staging command.
-The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/6e3dea740c78435959b7118ec5fa3330af975791/scripts/repair_graph_sources.py) exposes only
+The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/03f88aad61f1df7d86006ac38f9b2d91cafa93d3/scripts/repair_graph_sources.py) exposes only
 `prepare`, `apply` and `rollback`; it cannot publish graph pointers.
 
 ```bash
@@ -520,7 +557,7 @@ does not certify replica protection.
 
 ### Sealed Voting-Only Graph Promotion
 
-The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/6e3dea740c78435959b7118ec5fa3330af975791/scripts/promote_voting_graph.py) is distinct from ordinary
+The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/03f88aad61f1df7d86006ac38f9b2d91cafa93d3/scripts/promote_voting_graph.py) is distinct from ordinary
 graph builds. Its `stage`, `accept`, `publish` and `rollback` operations are
 restricted to the gate-one voting candidate and the successfully applied
 gate-two source repair. Keep the worker hold in effect throughout.
@@ -596,7 +633,7 @@ Repeat the real API/browser check without pointer pinning after publication.
 
 ## Controlled Pipeline Acceptance
 
-The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/6e3dea740c78435959b7118ec5fa3330af975791/.github/workflows/contracts.yml) runs explicitly
+The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/03f88aad61f1df7d86006ac38f9b2d91cafa93d3/.github/workflows/contracts.yml) runs explicitly
 selected synthetic suites against disposable Elasticsearch 9.3.1 and Redis 7.
 It does not run the broader integration directory, which includes upstream API
 tests. Never point these suites at production or an existing source-data cluster.

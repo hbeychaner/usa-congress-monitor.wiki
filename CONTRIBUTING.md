@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/documentation/CONTRIBUTING.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/documentation/CONTRIBUTING.md). Edit the repository source, not this wiki copy.
 
 # Maintaining documentation and preparing the wiki
 
@@ -18,7 +18,7 @@ links and its own navigation.
 | Symbol signatures and field types | Python/TypeScript source, then regenerate |
 | Search field types and analysis | Mapping definitions and owning store code, then update the indexing chapter |
 | Upstream endpoint behavior | Runtime endpoint specs; original snapshots remain provenance |
-| Wiki navigation/link conversion | [Documentation builder](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/tools/build_documentation.py) |
+| Wiki navigation/link conversion | [Documentation builder](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/tools/build_documentation.py) |
 
 Keep the root README focused on helping someone unfamiliar with the system
 start using it. Put implementation details in the owning guide/reference,

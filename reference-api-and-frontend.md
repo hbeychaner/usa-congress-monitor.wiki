@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/documentation/reference/api-and-frontend.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/documentation/reference/api-and-frontend.md). Edit the repository source, not this wiki copy.
 
 # API and frontend implementation reference
 
@@ -13,30 +13,30 @@ Exhaustive declarations and source locations are indexed in
 
 ## Request path and composition
 
-1. [main.tsx](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/main.tsx) mounts React in `StrictMode`, wraps
+1. [main.tsx](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/main.tsx) mounts React in `StrictMode`, wraps
    the application in the Radix `Theme`, and installs React Router's `BrowserRouter`.
-2. [App](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/App.tsx) renders `AppShell` around `AppRoutes`.
-   [AppShell](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/components/AppShell.tsx) owns navigation and
+2. [App](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/App.tsx) renders `AppShell` around `AppRoutes`.
+   [AppShell](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/components/AppShell.tsx) owns navigation and
    the API health badge; pages own their feature data fetching.
-3. A page calls a feature helper in [src/api](https://github.com/hbeychaner/usa-congress-monitor/tree/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/api).
+3. A page calls a feature helper in [src/api](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/api).
    Helpers build query strings and delegate to `apiGet<T>` or `apiPost<T>`.
-4. [client.ts](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/api/client.ts) concatenates
+4. [client.ts](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/api/client.ts) concatenates
    `VITE_API_BASE_URL` with the supplied path; its fallback is
    `http://localhost:8000`. POST requests have no JSON body.
-5. [app.py](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/app.py) creates FastAPI and applies configured CORS
+5. [app.py](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/app.py) creates FastAPI and applies configured CORS
    origins, allowing credentials and all methods/headers.
-6. [api_router](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/api/router.py) mounts eleven route families
+6. [api_router](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/api/router.py) mounts eleven route families
    under `/api/v1`: admin, states, members, search, bills, committees, topics,
    subjects, graph, parties, and votes.
-7. [dependencies.py](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/dependencies.py) defines the typed
+7. [dependencies.py](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/dependencies.py) defines the typed
    `Annotated[..., Depends(...)]` providers. `get_container()` is process-cached;
-   providers return collaborators from [Container](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/container.py).
+   providers return collaborators from [Container](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/container.py).
 8. Services query indexed documents or analytical repositories and construct
-   response models from [cdm.contracts.api](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/contracts/api.py).
+   response models from [cdm.contracts.api](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/contracts/api.py).
 
 Most route functions are synchronous and deliberately small: parameter validation
 and dispatch belong there; document joins, ranking, and response construction live
-in [backend/services](https://github.com/hbeychaner/usa-congress-monitor/tree/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services). Admin analytics builds submit
+in [backend/services](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services). Admin analytics builds submit
 durable jobs through the container; a dedicated worker executes them.
 
 ### Health and errors
@@ -64,8 +64,8 @@ durable jobs through the container; a dedicated worker executes them.
 
 ### Cross-entity search
 
-Source: [search routes](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/api/routes/search.py) and
-[SearchService](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services/search_service.py).
+Source: [search routes](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/api/routes/search.py) and
+[SearchService](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/search_service.py).
 
 | Endpoint | Parameters and behavior |
 | --- | --- |
@@ -88,7 +88,7 @@ Failure of any requested dependency rejects the response.
 
 ### Interactive browsing window
 
-[QueryReadConfig](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/config/query_reads.py) supplies one injected policy
+[QueryReadConfig](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/config/query_reads.py) supplies one injected policy
 for bill/member lists, member activity, and search. Listing responses retain the
 true `total` and include `max_result_window`, `max_page`, and `window_limited`.
 The default window is **10,000 matches**, not 10,000 rows rendered at once.
@@ -105,9 +105,9 @@ No cursor service, query cache, or new index was introduced.
 
 ### Members
 
-Source: [member routes](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/api/routes/members.py),
-[MemberService](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services/member_service.py), and
-[frontend member helpers](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/api/members.ts).
+Source: [member routes](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/api/routes/members.py),
+[MemberService](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/member_service.py), and
+[frontend member helpers](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/api/members.ts).
 
 | Endpoint | Purpose and query parameters |
 | --- | --- |
@@ -137,10 +137,10 @@ Graph endpoints omit neighbors whose canonical summary cannot be loaded.
 
 ### Bills and semantic neighbors
 
-Source: [bill routes](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/api/routes/bills.py),
-[BillService](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services/bill_service.py),
-[BillVoteIndex](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services/bill_vote_index.py), and
-[SimilarBillService](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services/similar_bill_service.py).
+Source: [bill routes](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/api/routes/bills.py),
+[BillService](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/bill_service.py),
+[BillVoteIndex](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/bill_vote_index.py), and
+[SimilarBillService](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/similar_bill_service.py).
 
 | Endpoint | Purpose and query parameters |
 | --- | --- |
@@ -197,9 +197,9 @@ to `VoteServiceDep` and `TopicServiceDep`, not joins inside `BillService.get`.
 
 ### Votes
 
-Source: [vote routes](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/api/routes/votes.py),
-[VoteService](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services/vote_service.py), and
-[VoteBreakdownService](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services/vote_breakdown_service.py).
+Source: [vote routes](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/api/routes/votes.py),
+[VoteService](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/vote_service.py), and
+[VoteBreakdownService](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/vote_breakdown_service.py).
 
 | Endpoint | Behavior |
 | --- | --- |
@@ -218,8 +218,8 @@ This is not a historical party-affiliation reconstruction.
 
 ### States and districts
 
-Source: [state routes](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/api/routes/states.py) and
-[StateService](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services/state_service.py).
+Source: [state routes](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/api/routes/states.py) and
+[StateService](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/state_service.py).
 
 | Endpoint | Behavior |
 | --- | --- |
@@ -239,8 +239,8 @@ model. Unknown state codes do not have a dedicated 404 branch.
 
 ### Committees
 
-Source: [committee route](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/api/routes/committees.py) and
-[CommitteeService](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services/committee_service.py).
+Source: [committee route](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/api/routes/committees.py) and
+[CommitteeService](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/committee_service.py).
 
 `GET /committees/{system_code}` accepts `page>=1` and `limit=50` (10–100).
 `detail` queries nested
@@ -251,10 +251,10 @@ response can use the supplied code as its name and contain an empty bill list.
 
 ### Topics, metasubjects, and CRS subjects
 
-Source: [topic routes](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/api/routes/topics.py),
-[subject routes](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/api/routes/subjects.py),
-[TopicService](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services/topic_service.py), and
-[SubjectService](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services/subject_service.py).
+Source: [topic routes](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/api/routes/topics.py),
+[subject routes](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/api/routes/subjects.py),
+[TopicService](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/topic_service.py), and
+[SubjectService](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/subject_service.py).
 
 | Endpoint | Behavior |
 | --- | --- |
@@ -280,8 +280,8 @@ derived analytical output. They must not be presented as interchangeable taxonom
 
 ### Graph and party analysis
 
-Source: [graph routes](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/api/routes/graph.py),
-[party routes](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/api/routes/parties.py), and the
+Source: [graph routes](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/api/routes/graph.py),
+[party routes](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/api/routes/parties.py), and the
 [analytics guide](guides-analytics).
 
 | Endpoint | Behavior |
@@ -296,18 +296,18 @@ Both graph routes accept collaboration/voting/topic weights (each 0–1; default
 The member route also accepts `include_topics`, `include_subjects`, and
 `include_metasubjects`, with respective per-member caps of 1–8 (default 3).
 
-[NeighborhoodService](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services/neighborhood_service.py) scales,
+[NeighborhoodService](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/neighborhood_service.py) scales,
 blends, filters, and joins stored signal edges. Its limit is per seed, not a global
 maximum node count. Seeds with loaded summaries remain even if neighbor filters
-exclude their party/chamber. [TopicNeighborhoodService](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services/topic_neighborhood_service.py)
+exclude their party/chamber. [TopicNeighborhoodService](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/topic_neighborhood_service.py)
 selects sponsors with at least two matching bills, then attaches member links.
-[PartyService](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services/party_service.py) reads saved analyses;
+[PartyService](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/party_service.py) reads saved analyses;
 failed-quality cluster splits are hidden while other contrast evidence remains.
 
 ## Administrative routes
 
-Source: [admin routes](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/api/routes/admin.py) and
-[AdminService](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/backend/services/admin_service.py).
+Source: [admin routes](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/api/routes/admin.py) and
+[AdminService](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/admin_service.py).
 
 | Endpoint | Method | Responsibility |
 | --- | --- | --- |
@@ -326,24 +326,24 @@ System status enumerates a fixed subset of aliases, not every index family.
 
 ## Actual browser routes and page responsibilities
 
-Source of truth: [AppRoutes](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/routing/routes.tsx).
+Source of truth: [AppRoutes](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/routing/routes.tsx).
 
 | Browser route | Page and implementation responsibility |
 | --- | --- |
-| `/` | [HomePage](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/pages/HomePage.tsx): landing/navigation content. |
-| `/admin/ingest` | [AdminIngestPage](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/pages/AdminIngestPage.tsx): progress, infrastructure status, topic/graph/perspective build cards. |
-| `/states` | [StatesPage](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/pages/StatesPage.tsx): state listing/map entry point. |
-| `/states/:stateCode` | [StateDetailPage](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/pages/StateDetailPage.tsx): member timelines and Congress range. |
-| `/members` | [MemberSearchPage](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/pages/MemberSearchPage.tsx): filtered, paginated member listing. |
-| `/members/:bioguideId` | [MemberProfilePage](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/pages/MemberProfilePage.tsx): profile, activity, topics, subjects, graph entry. |
-| `/graph` | [MemberGraphPage](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/pages/MemberGraphPage.tsx): member/topic-centered graph exploration. |
-| `/bills` | [BillsPage](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/pages/BillsPage.tsx): filtered recent bills, vote-only selection, pagination. |
-| `/bills/:billId` | [BillDetailPage](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/pages/BillDetailPage.tsx): bill relationships/text, votes, topics, similar bills. |
-| `/committees/:systemCode` | [CommitteeDetailPage](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/pages/CommitteeDetailPage.tsx): matching bill referral activities. |
-| `/topics` | [TopicsPage](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/pages/TopicsPage.tsx): topics, groups, CRS aggregates, and trend charts. |
-| `/topics/:topicId` | [TopicDetailPage](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/pages/TopicDetailPage.tsx): trend, representative bills, related topics. |
-| `/parties` | [PartiesPage](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/pages/PartiesPage.tsx): Congress-selected rankings, bilateral evidence, selected-topic contrast. |
-| `/search` | [SearchPage](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/pages/SearchPage.tsx): cross-entity query and result navigation. |
+| `/` | [HomePage](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/pages/HomePage.tsx): landing/navigation content. |
+| `/admin/ingest` | [AdminIngestPage](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/pages/AdminIngestPage.tsx): progress, infrastructure status, topic/graph/perspective build cards. |
+| `/states` | [StatesPage](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/pages/StatesPage.tsx): state listing/map entry point. |
+| `/states/:stateCode` | [StateDetailPage](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/pages/StateDetailPage.tsx): member timelines and Congress range. |
+| `/members` | [MemberSearchPage](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/pages/MemberSearchPage.tsx): filtered, paginated member listing. |
+| `/members/:bioguideId` | [MemberProfilePage](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/pages/MemberProfilePage.tsx): profile, activity, topics, subjects, graph entry. |
+| `/graph` | [MemberGraphPage](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/pages/MemberGraphPage.tsx): member/topic-centered graph exploration. |
+| `/bills` | [BillsPage](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/pages/BillsPage.tsx): filtered recent bills, vote-only selection, pagination. |
+| `/bills/:billId` | [BillDetailPage](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/pages/BillDetailPage.tsx): bill relationships/text, votes, topics, similar bills. |
+| `/committees/:systemCode` | [CommitteeDetailPage](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/pages/CommitteeDetailPage.tsx): matching bill referral activities. |
+| `/topics` | [TopicsPage](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/pages/TopicsPage.tsx): topics, groups, CRS aggregates, and trend charts. |
+| `/topics/:topicId` | [TopicDetailPage](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/pages/TopicDetailPage.tsx): trend, representative bills, related topics. |
+| `/parties` | [PartiesPage](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/pages/PartiesPage.tsx): Congress-selected rankings, bilateral evidence, selected-topic contrast. |
+| `/search` | [SearchPage](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/pages/SearchPage.tsx): cross-entity query and result navigation. |
 
 Unknown browser paths redirect to `/` with replacement. There are no separate
 browser routes for a vote detail, subject detail, metasubject detail, committee
@@ -368,8 +368,8 @@ retains the existing subject-link behavior while restoring the other filters.
 Listing page size remains 50. Default page 1, all search types, search limit 20,
 and inactive/empty filters are omitted from generated URLs.
 
-[queryState.ts](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/shared/queryState.ts) owns the typed
-codecs and explicit URL-boundary errors; [useQueryForm](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/hooks/useQueryForm.ts)
+[queryState.ts](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/shared/queryState.ts) owns the typed
+codecs and explicit URL-boundary errors; [useQueryForm](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/hooks/useQueryForm.ts)
 owns draft synchronization and history updates. Invalid numeric values, closed
 selections, or repeated supported parameters display an alert and block the read,
 rather than silently querying fallback filters. Correct the URL or explicitly
@@ -377,7 +377,7 @@ submit the corrected controls. Free-text validation and supported server depth
 remain API responsibilities. Reapplying the same canonical URL retries the read
 without inserting a duplicate history entry.
 
-[useRead](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/hooks/useRead.ts) is the existing analytics read
+[useRead](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/hooks/useRead.ts) is the existing analytics read
 hook generalized by name and with an idle (`null`) request. Lists and search now
 share its request-identity guard: new requests immediately hide previous data;
 late successes/failures cannot overwrite the active state. A query-less search
@@ -394,7 +394,7 @@ restoration. Standard parties, including Independent, appear only once.
 
 `MemberGraphPage` persists member seeds in repeated `member` URL parameters.
 Topic mode uses `view=topics`, `kind`, and `key`; weights and display filters are
-local React state. [MemberGraphView](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/components/MemberGraphView.tsx)
+local React state. [MemberGraphView](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/components/MemberGraphView.tsx)
 constructs an undirected Graphology graph, runs ForceAtlas2 layout, optionally
 colors Louvain communities, and renders/interacts through Sigma. Layout/community
 coloring are browser-side visualization calculations, not persisted analytical truth.
@@ -407,14 +407,14 @@ proof that the main page or the backend has no data. Admin progress polls every
 
 ## Contracts, generation, and serving
 
-- [contracts/api.py](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/contracts/api.py) holds Pydantic families such as
+- [contracts/api.py](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/contracts/api.py) holds Pydantic families such as
   `MemberProfileResponse`, `BillDetailResponse`, `NeighborhoodResponse`,
   `TopicDetailResponse`, `VoteBreakdownResponse`, and administrative snapshots.
-    Graph-build models additionally live in [jobs/analytics.py](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/jobs/analytics.py);
-  party analysis embeds models from [perspectives/models.py](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/perspectives/models.py).
-- [package.json](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/package.json) runs pinned `@hey-api/openapi-ts` in
-  `contracts:generate` through the offline [generator](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/scripts/generate-contracts.mjs),
-  writing [shared/contracts/api.ts](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/src/shared/contracts/api.ts).
+    Graph-build models additionally live in [jobs/analytics.py](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/jobs/analytics.py);
+  party analysis embeds models from [perspectives/models.py](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/perspectives/models.py).
+- [package.json](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/package.json) runs pinned `@hey-api/openapi-ts` in
+  `contracts:generate` through the offline [generator](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/scripts/generate-contracts.mjs),
+  writing [shared/contracts/api.ts](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src/shared/contracts/api.ts).
 - Run `npm run contracts:generate` from `frontend/app` after changing contracts;
   `npm run contracts:check` checks freshness without writing. Export uses Python,
   not a running API or `OPENAPI_URL`. Browser-time `VITE_API_BASE_URL` remains the
@@ -433,9 +433,9 @@ proof that the main page or the backend has no data. Admin progress polls every
   disabled; field descriptions remain in the OpenAPI export and source models.
 - `npm run build` runs `tsc -b` and `vite build`. Normal frontend startup/build is
   Node-only and does not regenerate or fetch a schema.
-- [vite.config.ts](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/vite.config.ts) serves development on port
+- [vite.config.ts](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/vite.config.ts) serves development on port
   5173 and defines no API proxy. Browser requests use the configured API origin.
-- [nginx.conf](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/nginx.conf) serves production static assets on
+- [nginx.conf](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/nginx.conf) serves production static assets on
   8080, gives assets immutable caching, and falls back to `index.html` for SPA
   routes. It does not configure a reverse proxy for `/api`.
 
@@ -451,19 +451,19 @@ npm run test:browser
 npm run test:browser -- --repeat-each=2
 ```
 
-The [configuration](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/playwright.config.ts) type-checks through
+The [configuration](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/playwright.config.ts) type-checks through
 the npm command, builds production assets, and owns a strict-port loopback preview
 on port 4175. An existing listener is not reused. Tests run Chromium at 1280x900
 and 320x740 with two workers, no retries, and service workers blocked.
 
-[Typed fixtures](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/tests/browser/fixtures.ts) use generated
+[Typed fixtures](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/tests/browser/fixtures.ts) use generated
 response schemas. Only declared API responses and same-origin application
 documents/assets are allowed. Unknown API calls, same-origin fetch fallthrough,
 and external requests are aborted and fail the test; dedicated
-[guard regressions](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/tests/browser/network-guard.spec.ts)
+[guard regressions](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/tests/browser/network-guard.spec.ts)
 verify that failure path. Uncaught page errors also fail journeys.
 
-The [journeys](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/tests/browser/journeys.spec.ts) cover:
+The [journeys](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/tests/browser/journeys.spec.ts) cover:
 
 - state -> member -> bill links, and core records surviving optional-analysis
   and activity outages; the map journey also renders synthetic geometry and
@@ -476,7 +476,7 @@ The [journeys](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c
 - held responses released after a newer read or navigation to idle, proving
   late success/failure isolation without fixed sleeps.
 
-The existing [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/.github/workflows/contracts.yml) installs
+The existing [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/.github/workflows/contracts.yml) installs
 Chromium with Linux dependencies and runs this gate after unit/contract checks.
 The browser command includes the production build, replacing the separate CI
 build step rather than building twice. Failures retain traces/screenshots and
@@ -495,10 +495,10 @@ release/restore gates.
 
 ### Dependency and editor configuration
 
-The root [TypeScript solution](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/tsconfig.json) references the
+The root [TypeScript solution](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/tsconfig.json) references the
 app, Node/Vite, and browser projects. This makes VS Code discover
-[playwright.config.ts](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/playwright.config.ts) through
-[tsconfig.browser.json](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/frontend/app/tsconfig.browser.json), including its
+[playwright.config.ts](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/playwright.config.ts) through
+[tsconfig.browser.json](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/tsconfig.browser.json), including its
 Node types; adding another `@types/node` installation is not the fix.
 
 CI audits **all** dependencies, including development tooling, with

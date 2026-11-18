@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/documentation/guides/configuration-and-deployment.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/documentation/guides/configuration-and-deployment.md). Edit the repository source, not this wiki copy.
 
 # Configuration, development, and deployment
 
@@ -20,7 +20,7 @@ make es-api-key
 ```
 
 `make local` initializes local environment files through
-[bootstrap_env.py](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/scripts/bootstrap_env.py) and starts infrastructure.
+[bootstrap_env.py](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/scripts/bootstrap_env.py) and starts infrastructure.
 `make es-api-key` creates the local application search credential.
 Avoid running either against a deployment you do not own.
 
@@ -43,13 +43,13 @@ The controller explicitly rejects an unsupported clock implementation.
 
 ## Settings ownership
 
-[AppConfig and section definitions](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/config/app_config.py) are the
+[AppConfig and section definitions](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/config/app_config.py) are the
 source for current typed defaults. Settings sections use `pydantic-settings`
 and read the root `.env` and `elastic-start-local/.env`, ignoring unrelated
 keys. Environment variables override dotenv values. With the declared file
 sequence, the later dotenv file takes precedence when a value exists in both.
-[get_config](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/config/__init__.py) exposes the cached application config;
-[Container](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/cdm/container.py) wires collaborators from it.
+[get_config](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/config/__init__.py) exposes the cached application config;
+[Container](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/container.py) wires collaborators from it.
 
 Field names map to uppercase environment names without a per-section prefix,
 except where an explicit validation alias is declared. For example,
@@ -69,8 +69,8 @@ and `ApiConfig.cors_origins_csv` uses `CORS_ORIGINS`.
 | `redis` | `REDIS_URL`, `REDIS_STREAM_MAXLEN`, `REDIS_CONSUMER_GROUP` | Record handoff and consumer coordination |
 | `ledger` | `JOB_DB_PATH`, `RETENTION_DAYS`, `COVERAGE_LOOKBACK_DAYS`, `RECORD_LIBRARY_ROOT` | Durable ledger, retention and latest-record library |
 | `govinfo` | `GOVINFO_RATE_LIMIT_PER_HOUR`, `GOVINFO_ARCHIVE_ROOT` | Local bulk-download pacing and archive location |
-| `indexing` | `INDEX_BATCH_JOBS`, `INDEX_BATCH_DOCS`, `INGEST_PARTIAL_INDEX_EVERY` | Bounded indexing batches and incremental dispatch |
-| `lemmatization` | `SPACY_MODEL`, `LEMMA_MAX_CHARS`, `LEMMA_BATCH_SIZE`, `LEMMA_EXCLUDED_COMPONENTS` | Defaults: `en_core_web_md`, 200,000 characters, one text per inference microbatch, excluded `parser`/`ner`; serialized memory zones bound transient caches |
+| `indexing` | `INDEX_BATCH_JOBS`, `INDEX_BATCH_DOCS`, `INGEST_PARTIAL_INDEX_EVERY` | Bounded indexing batches and incremental dispatch; managed operations overrides the bulk/prefetch bound to 32 documents |
+| `lemmatization` | `SPACY_MODEL`, `LEMMA_MAX_CHARS`, `LEMMA_CHUNK_CHARS`, `LEMMA_BATCH_SIZE`, `LEMMA_EXCLUDED_COMPONENTS` | Defaults: `en_core_web_md`, 200,000-character total allowance, 8,192-character inference chunks, one chunk per microbatch, excluded `parser`/`ner`; each chunk owns a serialized memory zone |
 | `embedding` | `EMBEDDING_MODEL`, `EMBEDDING_BATCH_DOCS` | Vector model identity and batching |
 | `metasubject` | `METASUBJECT_TARGET_GROUPS`, matching/confidence settings | Group construction and identity carry-over |
 | `perspective` | `PERSPECTIVE_*` | Evidence thresholds, exclusions, stability and display rules |
@@ -107,6 +107,17 @@ and composition root when changing a configuration value.
 
 ### Managed stack: Compose
 
+All managed Python services share `ledger-data:/var/lib/congress` and
+`JOB_DB_PATH=/var/lib/congress/jobs.sqlite3`. With project name
+`congresstracker`, the volume is `congresstracker_ledger-data`.
+Native tools retain their separate configured path; the old checkout database
+is not the live managed ledger. Do not mix the two.
+Before upgrading an existing deployment, stop writers and migrate a verified,
+consistent Docker-side backup into the volume; otherwise a new empty volume
+would appear to lose the old job history. See the
+[ledger boundary and restoration procedure](OPERATIONS_RUNBOOK#live-sqlite-operating-boundary).
+Normal shutdown preserves the volume. Do not remove it with `down --volumes`.
+
 ```bash
 make up
 make stack-status
@@ -125,11 +136,11 @@ The default `STACK_PROFILES=operations` is deliberately controlled:
 | Profile | Services/capability | Default |
 |---|---|---|
 | Always enabled | API (`api` image target), React/Vite; search, broker, Redis | On |
-| `operations` | One full-image prefork worker, concurrency 1; index + maintenance queues | On |
+| `operations` | One `api`-image prefork worker, concurrency 1; index + maintenance queues | On |
 | `acquisition` | Ingest worker and bulk/default-queue worker | Off |
 | `dedicated` | Separate index and maintenance workers, instead of `operations` | Off |
 | `analytics` | Full-image bounded analytics worker | Off |
-| `scheduler` | Beat, including acquisition/retention scheduling | Off |
+| `scheduler` | 96 MiB Beat, restricted to current-Congress bill refresh | Off |
 | `observability` | Infrastructure Kibana/setup | Off |
 
 `STACK_PROFILES` replaces the default, rather than adding to it. Do not combine
@@ -140,8 +151,15 @@ scope change (not commands to run blindly against retained queues):
 ```bash
 make up STACK_PROFILES=                         # API/UI + infrastructure only
 make up STACK_PROFILES=operations,acquisition    # no analytics or scheduler
+make up STACK_PROFILES=operations,scheduler      # scoped daily bill refresh only
 make up STACK_PROFILES=dedicated,acquisition,analytics,scheduler,observability
 ```
+
+The scoped scheduler sends bill-refresh work through the existing maintenance
+queue, not the general acquisition queue. It preserves serial operations-worker
+execution and disables unrelated periodic jobs. Frontend cold dependency
+optimization is bounded by `GOMAXPROCS=1`, `GOMEMLIMIT=64MiB` and a 96 MiB Node
+old-space limit within the unchanged 256 MiB container limit.
 
 Review retained messages, durable jobs, due schedules, source credentials and
 capacity before enabling producers/consumers. Maintenance is allowed under the
@@ -169,7 +187,7 @@ The check never resizes Docker, lowers heap, deletes state or stops containers.
 `ANALYTICS_CPUS` and `REDIS_MEMORY` are explicit overrides; do not lower search
 heap or discard retained state just to force the stack into memory.
 
-[stack.sh](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/scripts/stack.sh) is only a compatibility delegator and
+[stack.sh](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/scripts/stack.sh) is only a compatibility delegator and
 read-only legacy-registration guard. No shell helper spawns detached processes
 or stops processes by a command-name match. Compose owns application containers;
 Docker Desktop must be running on macOS. Restart policies do not wake a sleeping
@@ -187,7 +205,7 @@ make beat
 ```
 
 Run each in its own terminal/process manager. Inspect the
-[Makefile](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/Makefile) for queue, pool, concurrency and worker names.
+[Makefile](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/Makefile) for queue, pool, concurrency and worker names.
 Configured Celery concurrency is not the same as the active-ingest-job bound.
 
 ### Full-stack development Compose
@@ -198,7 +216,7 @@ make stack-logs
 make stack-down
 ```
 
-[docker-compose.fullstack.yml](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/docker-compose.fullstack.yml) defines API,
+[docker-compose.fullstack.yml](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/docker-compose.fullstack.yml) defines API,
 frontend and profiled operations/acquisition/indexing/maintenance/analytics/
 Beat services, on top of the local infrastructure stack. Only the controlled
 profile starts by default. A shared YAML anchor owns Python
@@ -270,7 +288,25 @@ uv run --with ruff ruff check .
 uv run python -m compileall -q cdm scripts tools
 # Frontend type checking and production build:
 npm --prefix frontend/app run build
+# Keep the dependency audit and bounded glob regressions enforced:
+npm --prefix frontend/app run audit
+npm --prefix frontend/app test
 ```
+
+The Vite dependency chain pins `picomatch` to the reviewed npm alias
+`@ryotsu/picomatch@4.0.7-a` in both the manifest and integrity-locked dependency
+graph. Upstream picomatch through 4.0.7 is affected by
+[CVE-2026-112366 / GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf);
+no fixed upstream release was available when this remediation was made.
+The replacement's runtime changes were compared with the upstream archive and
+its [security-fix commit](https://github.com/ryotsu-kankichi/secured-picomatch/commit/3ab5a7627d480259e3d9ca67fbc14c125d374f0e).
+It adds no runtime dependencies or install hooks. A child-process deadline
+regression reproduces the former event-loop stall and verifies the fix, while
+compatibility tests cover Vite's actual matcher consumers, ordinary paths,
+extglobs and punctuation. This is a reviewed fork, not an upstream release;
+remove the override only after a fixed upstream release passes the same tests.
+Keep `npm audit --audit-level=low`; do not suppress the advisory or downgrade
+the bundler just to bypass this check.
 
 Tests explicitly gated on live services require a controlled environment and
 credentials. They are not substitutes for fixture-driven unit tests.
@@ -280,7 +316,7 @@ No live application is required to build the static source reference.
 
 ## Google Cloud
 
-The [Terraform root](https://github.com/hbeychaner/usa-congress-monitor/tree/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/infra/terraform) provisions:
+The [Terraform root](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/infra/terraform) provisions:
 
 - private network and subnet;
 - Artifact Registry and Secret Manager resources;
@@ -290,11 +326,11 @@ The [Terraform root](https://github.com/hbeychaner/usa-congress-monitor/tree/d0d
 - HTTPS load balancing, path routing, managed certificate and IAP access.
 
 The [deployment diagram](reference-visuals#deployment) shows the process
-and persistence boundaries. The [load balancer](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/infra/terraform/modules/apps/load_balancer.tf)
+and persistence boundaries. The [load balancer](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/infra/terraform/modules/apps/load_balancer.tf)
 sends `/api/*`, `/health`, `/docs`, `/redoc` and `/openapi.json` to the API;
 other requests go to the frontend. HTTP redirects to HTTPS.
 
-The [Cloud Run configuration](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/infra/terraform/modules/apps/cloud_run.tf)
+The [Cloud Run configuration](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/infra/terraform/modules/apps/cloud_run.tf)
 limits ingress to internal/load-balancer traffic and gives the API private
 VPC access to worker/search services. IAP is enabled on load-balancer backends;
 do not infer standalone application authentication for a different deployment.
@@ -308,7 +344,7 @@ do not infer standalone application authentication for a different deployment.
    never a tracked file.
 4. Provision the registry/APIs needed for image publishing.
 5. Build and push production images with
-   [build_push.sh](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/deploy/gcp/build_push.sh).
+   [build_push.sh](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/deploy/gcp/build_push.sh).
 6. Apply the remaining Terraform resources and wait for startup/health checks.
 7. Set the domain's A record to the load-balancer IP and wait for certificate
    provisioning.
@@ -332,7 +368,7 @@ terraform apply
 # Configure the OAuth consent screen, then set deploy_apps=true and apply again.
 ```
 
-See the [example variables](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/infra/terraform/terraform.tfvars.example) for
+See the [example variables](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/infra/terraform/terraform.tfvars.example) for
 inputs. Configure `project_id` and `iap_members`, and use the `dns_a_record`
 output for DNS. Provisioning is not performed by documentation generation or
 local startup.
@@ -364,10 +400,12 @@ GCP IAM grants alone do not redirect application LLM calls.
 After any runtime change, check:
 
 ```bash
-make status
-make health-check
 make stack-status
+curl --fail http://127.0.0.1:8000/ready
 ```
+
+Do not run host-native `make status` or `make health-check` against the
+Docker-managed live ledger; use its owning container for ledger inspection.
 
 Inspect source coverage, active worker queues, archive retention, Redis pending
 entries and the exact search aliases. Use the

@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/documentation/OPERATIONS_RUNBOOK.md). Edit the repository source, not this wiki copy.
 
 # Operations Runbook
 
@@ -7,65 +7,43 @@ for the Congress Tracker workers and durable job ledger.
 
 ## Health Check
 
-The finite [local release closeout](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/documentation/IMPLEMENTATION_PLAN.md#fixed-local-release-closeout)
+The finite [local release closeout](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/documentation/IMPLEMENTATION_PLAN.md#fixed-local-release-closeout)
 tracks content/freshness, analytics, the real 24-hour observation, recovery and
 final disposition. A ready API or passing isolated fixture does not close those
 gates.
 
-### Latest local acceptance disposition
+### Current operating posture
 
-The fixed implementation closeout finished on **2026-11-08** with evidence or
-explicit blockers for every gate. The explicitly reopened **2026-11-17** phase
-resolved the two law gaps, published available alternate-source resolution
-evidence, verified every frozen backup index and corrected operational image
-selection. Neither phase is an all-history freshness or full disaster-recovery
-certificate; the original passing day remains unchanged.
+The managed API and operations worker use one Docker-volume ledger; see the
+[live SQLite boundary](#live-sqlite-operating-boundary). Restricted Beat runs
+only daily current-Congress bill refresh at 02:00 UTC. Retain it with
+`make up STACK_PROFILES=operations,scheduler`; plain startup selects only
+operations and can remove inactive-profile containers. Acquisition uses the
+existing serial worker and shared request budget, not an extra service.
+The operations worker retains its 1 GiB limit and uses 32-document bounded
+bulks/prefetch. NLP uses 8,192-character inference chunks within the unchanged
+200,000-character derived-lemma allowance; full source text remains intact.
 
-- **C2 accepted:** the expanded 109,726-input model and current topic, graph
-  and all 707 perspective HTTP contracts remain exact after the day; all five
-  published model-file hashes are unchanged.
-- **C3 passed:** **86,400.149 uninterrupted seconds**, **432,000 offered and
-  completed reads**, zero failures/gaps, **p95 0.343 seconds** against the
-  2-second objective, and **1,440 timed indexing jobs/28,800 records**.
-  The interval ran from **2026-11-07 01:54:45 UTC** to
-  **2026-11-08 01:54:46 UTC**. The 3.779-second maximum request latency is
-  retained; the objective bounds p95, not maximum latency.
-  All **4,319 resource samples** preserve the original safety floors;
-  the original worker/allocation/command remained stable with no restart/OOM.
-  All **1,922** separately accounted warm/stress/timed jobs, exact retained
-  archives, dispatch identities and zero-pending/zero-lag receipts pass.
-  No warm/stress/failed time is added to the qualifying day.
-- **Preservation:** all **371,366 original document versions**, **10,449
-  previously accepted enriched sources** and **628,082 original ledger rows**
-  remain exact; ledger integrity is `ok`. Exactly three owned writes replace
-  the former blocker metadata with **two complete law records** and **one
-  explicitly partial resolution**. The resolution serves its available text
-  and all **99 original cosponsors** from official GovInfo MODS; its API-only
-  cosponsor evidence remains incomplete. Current model files, graphs and all
-  707 perspective HTTP contracts remain exact.
-  Only accepted, exactly owned test streams/index were retired. Every archive,
-  source seal and failed observation remains retained.
-- **C1 still bounded:** the two complete law PDFs and all listed versions are
-  now recovered and conditionally published. The resolution's Congress API
-  collection still fails because its member-term lookup uses `C000269`;
-  official GovInfo instead identifies Lincoln Chafee `C001040`. Available
-  original membership is published with that provenance, without claiming
-  API retrieval or later sponsorship/withdrawal completeness. Ordering remains unresolved
-  for 487 representatives; 19,832 Congress 119 records lack document source-check
-  evidence; the 69 pre-93 records do not prove wider historical coverage.
-- **C4 not passed:** the 77.4035-second controlled interruption and exact
-  five-file model restore passed, but a later SQLite incident exceeded
-  15 minutes. All **25** retained index contents/**3,244,277** documents and
-  vectors plus the closed ledger are now actually restored and exactly
-  verified across preserved 20-index and five-index phases. The full attempt
-  took **1,471.070 seconds** before HTTP 413; the final five indices passed
-  in **51.637 seconds** using byte-bounded requests. This does not satisfy the
-  15-minute objective. All owned targets are retired; current serving state
-  was unchanged throughout restoration. Full-library/broker-volume/off-host
-  recovery remains unproved.
-  Single-host topology blocks independent-host failover, not a waived objective.
-- **C5 complete:** validation and current source-pinned documentation/wiki
-  publication record these distinctions, without another open-ended retry queue.
+The 2026-11-18 captured Congress 119 list reconciles **20,010 identities** with
+serving and **zero remaining stale/skeleton candidates**. **1,909 unique
+complete hydrated records** pass body/relationship readback: **1,867** fetched
+full texts and **42** authoritative empty text inventories. All **22** owned
+index jobs succeeded; all six streams have zero pending/lag. Of **19,832**
+original records, **18,101** exact document versions are unchanged and all
+**1,731** changed identities are accounted for; **178** identities were added.
+All **136** original law discriminators and nonempty text preservation checks
+pass. This is the captured-list selection contract, not all-field/all-history
+freshness or a guarantee of latest-text ordering. The **487** historical
+ordering ambiguities, partial historical resolution API evidence and failed
+original 15-minute RTO remain explicit limitations. The accepted 24-hour
+observation is unchanged and was not repeated.
+
+The verified private SSD package includes consistent ledger snapshots, broker
+definitions, Redis RDB, canonical source/model artifacts and application
+recovery instructions. Relocated local backup paths are symlinks to
+`/Volumes/PortableSSD`; keep it mounted. These captures are not an atomic
+common recovery point, off-host failover or an unperformed whole-stack restore.
+
 
 Index presence and Bill API visibility are separate checks. Shared bill reads
 include bill/law projections with canonical bill identities; law detail reads
@@ -259,12 +237,63 @@ backup below. This verifies independent data storage and bounded restoration
 on the existing host, not complete-index, ledger/broker, separate-host or
 15-minute recovery.
 
+### Portable local operational backup
+
+Keep the operational companion backup separate from the data-only cloud
+payload. Capture a consistent job-ledger backup inside Docker, then copy only
+the closed backup; export broker definitions and record whether work queues
+are empty, because definitions do not contain messages. Complete Redis
+`BGSAVE` before copying its RDB and preserve every logical database. Archive
+closed canonical source libraries and models, retaining checksums and safe
+relative paths. On ExFAT media, keep these as portable backup artifacts rather
+than live database or search-engine storage.
+
+Operational artifacts can contain sensitive state, including broker password
+hashes. Keep them private and do not add them to the allowlisted data-only
+Drive upload. Record component capture times, application revision and
+configuration requirements; copying files alone does not establish a common
+recovery point or prove an actual restore.
+
+Simultaneous full-stack verification is explicitly outside the agreed task
+scope. Backup verification and recovery instructions do not require a second
+running stack or an interruption of the live application. Report component
+restore evidence precisely; do not claim independent-host failover, an
+unperformed whole-system restore or a passing 15-minute recovery objective.
+
+On the approved PortableSSD, the private dated package lives under
+`CongressTrackerRecovery/20261118-refresh-and-recovery`; its `RECOVERY.md`
+records checksums, application revision, component times, required configuration
+and restoration order. The verified 170-file data snapshot and 62-file frozen
+closeout copy supersede only their independently hash-matched local originals.
+Their original local directories are now symlinks: losing or unmounting the
+SSD makes those paths unavailable. ExFAT AppleDouble companions are metadata,
+not extra payload files; never discard an unverified payload as metadata.
+Keep credentials and host configuration separately: they are not in the package.
+
 
 ### Live SQLite operating boundary
 
 Keep all live ledger operations inside Docker while the managed stack is
-running. Do not mix host-native SQLite connections with container writers on the
-same bind-mounted WAL ledger, including read-only diagnostics and backups.
+running. All managed Python services share `ledger-data:/var/lib/congress`
+and `JOB_DB_PATH=/var/lib/congress/jobs.sqlite3`; project `congresstracker`
+uses volume `congresstracker_ledger-data`. Do not mix host-native SQLite
+connections with container writers, including read-only diagnostics and backups.
+The older checkout database is an offline retained copy, not the live ledger.
+Do not delete the named volume during ordinary shutdown.
+
+Before upgrading an old bind-mounted deployment, quiesce API/admin writers,
+workers and Beat. Take a consistent backup inside Docker, then restore the
+closed snapshot into the new volume before starting writers. Verify integrity
+and every table's row counts/content against the closed source; merely mounting
+an empty volume does not migrate history. Keep the old copy for rollback.
+The approved migration preserved all 630,879 job rows and every other table.
+
+The old macOS/Docker shared-WAL workload reproduced a native **SIGBUS**, not
+an API OOM: the Uvicorn supervisor survived while its server child died.
+Faulthandler traced SQLite execution during progress/status reads. Moving the
+live WAL into Docker storage passed the same 720-request/1,200-write stress.
+`PYTHONFAULTHANDLER=1` remains enabled for backend native-crash diagnostics;
+a live supervisor alone is not API health.
 Readiness/stack checks do not require a second ledger runtime:
 
 ```sh
@@ -461,13 +490,16 @@ Before requeueing exhausted jobs, create a timestamped ledger backup:
 ```sh
 backup="data/jobs.sqlite3.pre-recovery-$(date -u +%Y%m%dT%H%M%SZ)"
 docker compose -f docker-compose.fullstack.yml exec -T backend \
-  python - data/jobs.sqlite3 "$backup" <<'PY'
+  python - "$backup" <<'PY'
 import sqlite3
 import sys
 from contextlib import closing
 from pathlib import Path
 
-source, target = (Path(argument).resolve() for argument in sys.argv[1:])
+from cdm.config import get_config
+
+source = Path(get_config().ledger.job_db_path).resolve()
+target = Path(sys.argv[1]).resolve()
 target.touch(exist_ok=False)
 with (
     closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as live,
@@ -515,18 +547,38 @@ Rollback is a maintenance operation:
 5. Start services and run the health check.
 6. Confirm queue state and OpenSearch aliases before resuming work.
 
-Example ledger restoration after services are stopped and the backup is verified:
+Example managed-ledger restoration after all application writers are stopped.
+The one-off container mounts the same project volume and starts no dependencies;
+verify its project/configuration and available capacity first. Replace the
+snapshot argument with the intended closed backup:
 
 ```sh
-(
-  set -e
-  before="data/pre-restore-$(date -u +%Y%m%dT%H%M%SZ)"
-  mkdir "$before"
-  for path in data/jobs.sqlite3 data/jobs.sqlite3-wal data/jobs.sqlite3-shm; do
-    if [ -e "$path" ]; then mv "$path" "$before/"; fi
-  done
-  cp -p data/jobs.sqlite3.pre-recovery-TIMESTAMP data/jobs.sqlite3
-)
+docker compose -p congresstracker -f docker-compose.fullstack.yml \
+  run --rm --no-deps -T --entrypoint python backend \
+  - /workspace/data/jobs.sqlite3.pre-recovery-TIMESTAMP <<'PY'
+import shutil
+import sqlite3
+import sys
+from contextlib import closing
+from datetime import UTC, datetime
+from pathlib import Path
+
+from cdm.config import get_config
+
+source = Path(sys.argv[1]).resolve(strict=True)
+target = Path(get_config().ledger.job_db_path).resolve()
+if source == target:
+    raise RuntimeError("Backup must differ from the live ledger path")
+with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as snapshot:
+    if snapshot.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+        raise RuntimeError("Backup integrity failed")
+before = target.parent / ("pre-restore-" + datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ"))
+before.mkdir()
+for path in (target, Path(str(target) + "-wal"), Path(str(target) + "-shm")):
+    if path.exists():
+        path.rename(before / path.name)
+shutil.copy2(source, target)
+PY
 ```
 
 Do not restore over an open database or leave the previous database's sidecars
@@ -644,7 +696,7 @@ Additive mapping fields cannot simply be removed for rollback.
 ### Bounded Live Schema and Source Repair
 
 This is a separately approved operation, not part of the staging command.
-The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/scripts/repair_graph_sources.py) exposes only
+The [source-repair CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/scripts/repair_graph_sources.py) exposes only
 `prepare`, `apply` and `rollback`; it cannot publish graph pointers.
 
 ```bash
@@ -696,7 +748,7 @@ does not certify replica protection.
 
 ### Sealed Voting-Only Graph Promotion
 
-The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/scripts/promote_voting_graph.py) is distinct from ordinary
+The [promotion CLI](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/scripts/promote_voting_graph.py) is distinct from ordinary
 graph builds. Its `stage`, `accept`, `publish` and `rollback` operations are
 restricted to the gate-one voting candidate and the successfully applied
 gate-two source repair. Keep the worker hold in effect throughout.
@@ -772,7 +824,7 @@ Repeat the real API/browser check without pointer pinning after publication.
 
 ## Controlled Pipeline Acceptance
 
-The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/d0d32208c058b08830ed55e7f97e35cdbd0a32e7/.github/workflows/contracts.yml) runs explicitly
+The [contracts workflow](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/.github/workflows/contracts.yml) runs explicitly
 selected synthetic suites against disposable Elasticsearch 9.3.1 and Redis 7.
 It does not run the broader integration directory, which includes upstream API
 tests. Never point these suites at production or an existing source-data cluster.

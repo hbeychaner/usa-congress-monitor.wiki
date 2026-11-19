@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/documentation/architecture.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/documentation/architecture.md). Edit the repository source, not this wiki copy.
 
 # Architecture
 
@@ -60,7 +60,7 @@ Managed Python services share a Docker-volume SQLite ledger at
 `/var/lib/congress/jobs.sqlite3`, not the macOS checkout-mounted WAL.
 Archives and the record library remain separate replay stores. See the
 [ledger operating boundary](OPERATIONS_RUNBOOK#live-sqlite-operating-boundary)
-before migration or restoration.
+before replacing storage or restoring a backup.
 
 See the [ingestion guide](guides-ingestion) for precise retry and acknowledgement
 ordering, and [indexing reference](reference-indexing) for the distinction
@@ -70,40 +70,39 @@ between configured mapping families and actively populated indices.
 
 | Area | Role | Primary reading |
 |---|---|---|
-| [config](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/config) | Typed environment-backed configuration sections | [Configuration guide](guides-configuration-and-deployment) |
-| [Container](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/container.py) | Composition root for serving and durable job submission, without training imports | [Composition symbols](reference-symbols-composition) |
-| [data_collection](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/data_collection) | Endpoint specs, identifiers, HTTP and pagination | [Ingestion](guides-ingestion) |
-| [models](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/models) | Pydantic upstream record families and validators | [Data models](reference-data-models) |
-| [ingest](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/ingest) | Resource planning, fetching, hydration, archives and replay | [Ingestion](guides-ingestion) |
-| [jobs](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/jobs) | Typed job payloads and SQLite lifecycle | [Data models](reference-data-models) |
-| [workers](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/workers) | Celery entry points and injected worker services | [Ingestion](guides-ingestion) |
-| [store](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/store) | Projection, mapping, bulk writing and derived repositories | [Indexing](reference-indexing) |
-| [graph](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/graph) | Collaboration, voting and topic graph builds | [Analytics](guides-analytics) |
-| [perspectives](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/perspectives) | Evidence-backed party/topic contrasts | [Analytics](guides-analytics) |
-| [utils](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/utils) | NLP, embeddings, topic training, labels and upkeep helpers | [Analytics](guides-analytics) |
-| [backend](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend) | FastAPI routes, dependencies and query services | [Serving reference](reference-api-and-frontend) |
-| [contracts](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/contracts) | Typed backend request/response shapes | [Serving reference](reference-api-and-frontend) |
-| [frontend](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/frontend/app/src) | React pages, components and API wrappers | [Serving reference](reference-api-and-frontend) |
-| [scripts](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/scripts) | Operational entry points | [Operations](OPERATIONS_RUNBOOK) |
-| [infra](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/infra/terraform) / [deploy](https://github.com/hbeychaner/usa-congress-monitor/tree/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/deploy/gcp) | GCP resources and production image deployment | [Deployment guide](guides-configuration-and-deployment) |
+| [config](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/config) | Typed environment-backed configuration sections | [Configuration guide](guides-configuration-and-deployment) |
+| [Container](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/container.py) | Composition root for serving and durable job submission, without training imports | [Composition symbols](reference-symbols-composition) |
+| [data_collection](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/data_collection) | Endpoint specs, identifiers, HTTP and pagination | [Ingestion](guides-ingestion) |
+| [models](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/models) | Pydantic upstream record families and validators | [Data models](reference-data-models) |
+| [ingest](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/ingest) | Resource planning, fetching, hydration, archives and replay | [Ingestion](guides-ingestion) |
+| [jobs](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/jobs) | Typed job payloads and SQLite lifecycle | [Data models](reference-data-models) |
+| [workers](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/workers) | Celery entry points and injected worker services | [Ingestion](guides-ingestion) |
+| [store](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/store) | Projection, mapping, bulk writing and derived repositories | [Indexing](reference-indexing) |
+| [graph](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/graph) | Collaboration, voting and topic graph builds | [Analytics](guides-analytics) |
+| [perspectives](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/perspectives) | Evidence-backed party/topic contrasts | [Analytics](guides-analytics) |
+| [utils](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/utils) | NLP, embeddings, topic training, labels and upkeep helpers | [Analytics](guides-analytics) |
+| [backend](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/backend) | FastAPI routes, dependencies and query services | [Serving reference](reference-api-and-frontend) |
+| [contracts](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/contracts) | Typed backend request/response shapes | [Serving reference](reference-api-and-frontend) |
+| [frontend](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/frontend/app/src) | React pages, components and API wrappers | [Serving reference](reference-api-and-frontend) |
+| [scripts](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/scripts) | Operational entry points | [Operations](OPERATIONS_RUNBOOK) |
+| [infra](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/infra/terraform) / [deploy](https://github.com/hbeychaner/usa-congress-monitor/tree/d14ee4e299ed62db24f6c354df1afb623a5f717e/deploy/gcp) | GCP resources and production image deployment | [Deployment guide](guides-configuration-and-deployment) |
 
 ## Configuration and dependency injection
 
-[AppConfig](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/config/app_config.py) groups settings into sections.
-[Container](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/container.py) receives the configuration, constructs
+[AppConfig](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/config/app_config.py) groups settings into sections.
+[Container](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/container.py) receives the configuration, constructs
 collaborators and caches shared clients/services. FastAPI dependency providers
 expose those services to routes. The existing
-[OperationsContainer](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/workers/operations.py) extends that root with
-ingestion, indexing and maintenance. [WorkerContainer](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/workers/runtime.py)
+[OperationsContainer](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/workers/operations.py) extends that root with
+ingestion, indexing and maintenance. [WorkerContainer](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/workers/runtime.py)
 extends the operational root with topic training, graph building and perspective
 construction. Operations workers do not import the analysis implementations.
-Celery registers [analytics tasks](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/workers/analytics_tasks.py) at startup,
+Celery registers [analytics tasks](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/workers/analytics_tasks.py) at startup,
 before forking, only for workers consuming the configured analytics queue;
-the serialized task name and routing remain unchanged. Python imports stay at
+the serialized task name and routing follow the durable job contract. Python imports stay at
 module level rather than being deferred inside execution functions.
-Analysis factories are not imported by the API or submission CLIs. Four single-use metasubject
-factory wrappers were removed; training collaborators are wired directly at
-their one construction boundary. Graph/perspective builds share a stateless
+Analysis factories are not imported by the API or submission CLIs.
+Training collaborators are wired directly at their construction boundary. Graph/perspective builds share a stateless
 topic-model reader.
 
 The `analysis` dependency group is included in normal development installs but
@@ -121,9 +120,8 @@ Tests can pass fakes directly or replace providers. A service should receive
 its client/store/config dependencies, rather than silently constructing a new
 database connection or consulting unrelated global settings.
 
-Follow the actual caller when changing a setting. Older instructions may refer
-to a removed top-level `settings` module; use the typed configuration and
-composition roots rather than copying those obsolete imports.
+Follow the actual caller, typed configuration section and composition root
+when changing a setting.
 
 ## Data contracts and identifiers
 
@@ -146,12 +144,20 @@ field list with its Elasticsearch mapping or an API's response fields.
 
 ## Reliability model
 
+Analytics publication retains one predecessor: a topic run, a pointer per graph
+signal, and a complete perspective snapshot per Congress. Successful builds
+enqueue a separate maintenance job that verifies live HTTP generations before
+pruning older owned artifacts, derived rows and unneeded embedding cache indices.
+Analytics and cleanup share an atomic ledger execution slot; source ingestion
+retains its own concurrency controls. Live dependencies can pin additional topic
+generations. See the [retention policy](guides-analytics#6-rebuilds-retention-and-operational-checks).
+
 The system is designed around replay and idempotent projections, **not an
 exactly-once transaction spanning SQLite, RabbitMQ, Redis and Elasticsearch**.
 Canonical document IDs make redelivery converge; archive/checkpoint and stream
 acknowledgement ordering control what must be replayed after an interruption.
 
-Useful incident questions are:
+Useful diagnostic questions are:
 
 1. Was a durable job recorded?
 2. Was its task message delivered to a live worker?
@@ -169,7 +175,7 @@ a perceived gap by deleting ledgers, manifests, broker volumes, or archives.
 
 Compose is the sole supported managed local path. Its controlled default runs
 Elasticsearch, RabbitMQ, Redis, FastAPI, React/Vite and a one-slot
-index/maintenance worker. Native launchd agents are retired. Acquisition,
+index/maintenance worker. Acquisition,
 analytics, dedicated workers and Beat are explicit opt-in application profiles;
 Kibana is an opt-in infrastructure profile. The logical diagrams show available
 capabilities, not proof that every role is running. See the

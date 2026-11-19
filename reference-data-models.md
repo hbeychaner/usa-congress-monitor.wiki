@@ -1,4 +1,4 @@
-> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/documentation/reference/data-models.md). Edit the repository source, not this wiki copy.
+> Generated from [canonical repository documentation](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/documentation/reference/data-models.md). Edit the repository source, not this wiki copy.
 
 # Data models and persisted records
 
@@ -13,10 +13,10 @@ this chapter explains their boundaries and relationships.
 ## Model organization and serialization
 
 The concrete Congress API models live in
-[`bills.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/models/bills.py),
-[`people.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/models/people.py),
-[`other_models.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/models/other_models.py), and
-[`shared.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/models/shared.py).
+[`bills.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/models/bills.py),
+[`people.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/models/people.py),
+[`other_models.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/models/other_models.py), and
+[`shared.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/models/shared.py).
 The domain modules `legislation`, `committees`, `communications`, `nominations`,
 `people_lists`, `records`, `reports`, `taxonomy`, and `identifiers` re-export
 selected definitions; they are not independent persistence schemas.
@@ -24,7 +24,7 @@ selected definitions; they are not independent persistence schemas.
 Most API inputs use camelCase aliases, while ingest normally emits
 `model_dump(mode="json", exclude_none=True)`, using Python field names unless
 the model itself names a field differently. Dates and URLs become JSON values.
-Do not assume all legacy fields are snake_case: list models include `recordType`,
+Do not assume all source fields are snake_case: list models include `recordType`,
 and `BillTextResponse`/`BillRelatedBillsResponse` retain API collection names.
 Nor do all models share one extra-field policy: many use Pydantic's default,
 while committee-print and committee-meeting detail models allow extra fields.
@@ -41,7 +41,7 @@ while committee-print and committee-meeting detail models allow extra fields.
 | `SourceSystem` | Action source `name` and numeric `code` (default `-1`). |
 | `Note` | One `text` value; the client normalizes several upstream note shapes to this list-compatible form. |
 
-[`CDGClient.coerce_records()`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/data_collection/client.py) validates
+[`CDGClient.coerce_records()`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/data_collection/client.py) validates
 records, fills IDs where possible, applies an optional endpoint ID strategy, and
 warns about unprocessed upstream fields. A validation failure invokes the
 quarantine callback, if supplied, and then raises; it is not automatically
@@ -52,7 +52,7 @@ strict-field-check setting is not a reliable rejection barrier in this method.
 
 ### Bill identity, content, and relationships
 
-[`Bill`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/models/bills.py) represents an item-level bill. Its identity
+[`Bill`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/models/bills.py) represents an item-level bill. Its identity
 is `congress`, lowercased `type`, and `number`, canonically
 `bill:{congress}:{type}:{number}`. `number` is string-valued in the model; it is
 not interchangeable with a public/private law number.
@@ -119,7 +119,7 @@ relationship envelopes, not independent index documents.
 
 ### Amendments and treaties
 
-[`Amendment`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/models/bills.py) contains congress/type/number,
+[`Amendment`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/models/bills.py) contains congress/type/number,
 description, purpose, latest action, update date, sponsors/cosponsors, actions,
 text versions, submitted/proposed dates, chamber, amended bill, links, and
 full text. `on_behalf_of_sponsor` and `behalf_type` describe introduction on
@@ -129,7 +129,7 @@ The amendment ID builder uses the `amendment:` prefix for complete identity.
 
 `Treaty` models congress received/considered, treaty number/suffix, countries
 or parties, transmitted/in-force/update dates, index terms, parts, related
-documents, resolution text, topic, titles, and legacy numbering.
+documents, resolution text, topic, titles, and source numbering.
 `TreatyListItem` is the lighter received/considered congress, number, parts,
 suffix, topic, dates, and URL shape. Do not equate `congress_received` with the
 bill-style `congress` attribute.
@@ -142,7 +142,7 @@ API people use `House`/`Senate`, while Voteview uses `house`/`senate`.
 
 | Family and source | Important data and join keys |
 |---|---|
-| `Committee`, `CommitteeMetadata`, `CommitteeListItem` in [bills](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/models/bills.py) / [other models](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/models/other_models.py) | `system_code` is the stable committee relationship key; name, chamber, type, URL, activities, subcommittees, history/current status, parent, website, and count/URL relationships describe the body. List records additionally expose `committee_type_code`. |
+| `Committee`, `CommitteeMetadata`, `CommitteeListItem` in [bills](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/models/bills.py) / [other models](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/models/other_models.py) | `system_code` is the stable committee relationship key; name, chamber, type, URL, activities, subcommittees, history/current status, parent, website, and count/URL relationships describe the body. List records additionally expose `committee_type_code`. |
 | `CommitteeMeeting`, `CommitteeMeetingListItem` | `event_id`, congress, chamber, URL/update date; detail adds title/name/status/date, committees, continuations, location, and videos. `event_id` is not a bill number. |
 | `CommitteePrint`, `CommitteePrintListItem` | `jacket_number`, congress/chamber/URL/update date; detail also has citation, title/number, committee name, print date, committees, associated bills, and text. |
 | `CommitteeReport`, `CommitteeReportListItem` | Citation and URL identify the publication; list records can include `cmte_rpt_id`, congress, chamber, type, number, and part. Detail has committee name/report date/type. |
@@ -152,7 +152,7 @@ API people use `House`/`Senate`, while Voteview uses `house`/`senate`.
 | `HouseRequirement`, `HouseRequirementListItem` | Detail type/description/date/URL versus list requirement number/update date/URL. |
 | `CRSReport`, `CRSReportListItem`, `Topic` | Report title, publication date/version/content type/status/URL; detail adds summary/authors/topics. The detail normalizer accommodates a raw publication-date value. A report topic is not a BERTopic topic assignment. |
 
-[`DailyCongressionalRecordIssue`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/models/other_models.py) holds
+[`DailyCongressionalRecordIssue`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/models/other_models.py) holds
 congress, issue date/number, session, update date, URL, volume, and `full_issue`.
 `FullIssue` holds articles, entire-issue entries, and sections.
 `EntireIssueEntry` is part/type/URL; `DailySection` is page bounds/name/text.
@@ -175,7 +175,7 @@ expanded. The default ingest policy does not hydrate bound/daily records.
 
 ## People, Congress metadata, nominations, and House votes
 
-[`Member`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/models/people.py) is keyed by `bioguide_id`, producing
+[`Member`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/models/people.py) is keyed by `bioguide_id`, producing
 `member:{bioguide_id}` through `EntityBase`. It includes first/full/last/middle
 names, party, state/district, URL, depiction, address, website, leadership,
 birth/death years, current-member status, honorific/direct/inverted names,
@@ -199,7 +199,7 @@ entries (chamber, number, type, start/end dates). `CongressMetadata` permits
 sparse versions of those fields. This is reference data, not a legislature's
 bill membership list.
 
-[`Nomination`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/models/other_models.py) uses congress, nomination
+[`Nomination`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/models/other_models.py) uses congress, nomination
 number, and part number; includes citation/description/authority and received
 dates/update date, nomination type/latest action, nominees, actions, hearings,
 committees, position/status/URL/subjects. Its normalization accepts sparse and
@@ -221,20 +221,20 @@ row per member vote.
 results: bill identity/reference plus summary text, action/update dates,
 chamber, action description/version, and last-summary update date.
 The ingest worker deliberately does not queue direct `summaries` indexing.
-`RecordTypeBase` supplies legacy list record-type metadata. `Subject` is a
+`RecordTypeBase` supplies list record-type metadata. `Subject` is a
 small name/update-date model alongside the report `Topic` fragment; neither
 is a trained analytical topic or metasubject.
 
 ## IDs, references, and parameter types
 
-[`UrlIdParser`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/data_collection/id_utils.py) strips scheme, query,
+[`UrlIdParser`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/data_collection/id_utils.py) strips scheme, query,
 and leading API version from a URL path, lowercases nonnumeric segments, and
 joins segments with colons. Numeric segments are kept verbatim, not converted
 to integers. `EntityBase.build_id()` prefers an existing ID, then member
 Bioguide identity, then bill-style congress/type/number, then a generic
 congress/number form, then URL identity.
 
-[`CanonicalIdBuilder`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/data_collection/id_utils.py) first tries a
+[`CanonicalIdBuilder`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/data_collection/id_utils.py) first tries a
 model's builder, then its own fallback heuristics. Those fallback heuristics
 are not identical to `EntityBase`: a plain Bioguide mapping can produce
 `person:{id}`, and a plain explicit ID can become `id:{id}`.
@@ -242,11 +242,11 @@ The final `record:` fallback uses Python `hash()`, so it is not a durable,
 cross-process content-addressed identity. Prefer a domain ID or source URL.
 Archive fallback identity, by contrast, uses SHA-256 over canonical JSON.
 
-[`IdStrategyApplier`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/data_collection/id_strategy.py) can derive
+[`IdStrategyApplier`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/data_collection/id_strategy.py) can derive
 `reference_id` from URL and append integer start/end page bounds to a base ID.
 It resolves dotted paths, including numeric list indices. `unique_from` is
 declared on `EndpointSpec.IdStrategy` but is not consumed by this applier.
-The indexer normalizes legacy `referenceId` to `reference_id`.
+The indexer normalizes source `referenceId` to `reference_id`.
 
 ### Indexed identity and relationship reference
 
@@ -263,30 +263,30 @@ These are application identities, not database-enforced foreign keys:
 | Declared `sponsorship` bridge | YAML convention `sponsor:{bioguide_id}:{legislation_id}`; likewise not automatically emitted by normal bill indexing. |
 
 The House-vote normalizer is in
-[`HouseRollCallVoteListItem`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/models/other_models.py).
-The [bill-vote lookup](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/bill_vote_index.py) joins
+[`HouseRollCallVoteListItem`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/models/other_models.py).
+The [bill-vote lookup](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/backend/services/bill_vote_index.py) joins
 House records using congress, uppercase `legislation_type`, and numeric
 `legislation_number`; `to_document()` does not synthesize their mapped
 `legislation_id`. Voteview instead writes `legislation_id` directly.
-[VoteService](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/backend/services/vote_service.py) de-duplicates sources
+[VoteService](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/backend/services/vote_service.py) de-duplicates sources
 using chamber/congress/session/roll, substituting **Clerk** roll number for
 Voteview House records. Voteview's own roll number remains part of its ID.
 The declared bridge position labels (`Yea`, `Nay`, `Present`, `Not Voting`)
 are not the same spelling as Voteview's lowercase position enum.
 
-[`identifiers.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/models/identifiers.py) exports parameter wrappers
+[`identifiers.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/models/identifiers.py) exports parameter wrappers
 for event/jacket/volume/issue/requirement/report/bill/law/amendment/
 communication/nomination/treaty numbers, treaty suffix, ordinal, and district,
 plus `CommitteeCode`, `ReportType`, `CommunicationType`, and `StateCode`.
 These constrain endpoint inputs; `District` here is a number wrapper, not the
 GeoJSON district search document.
 
-The [district importer](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/scripts/ingest_district_boundaries.py) writes
+The [district importer](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/scripts/ingest_district_boundaries.py) writes
 `district:119:{state_code}:{district}` with state code, integer district,
 and source GeoJSON geometry. It reads the Census `CD119` attribute, skips
 nonnumeric values, and does not generalize its schema to arbitrary Congresses.
 
-[`EndpointSpec`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/models/endpoint_spec.py) holds endpoint name,
+[`EndpointSpec`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/models/endpoint_spec.py) holds endpoint name,
 method, path template, parameter specs, pagination, data/unwrap keys, response
 model, ID strategy, and optional builder name. `ParamSpec` records location,
 required/default/source-field/URL extraction metadata and `SchemaSpec`.
@@ -296,7 +296,7 @@ general JSON Schema validator.
 
 ## Job ledger and transport payloads
 
-[`JobPayload`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/jobs/payloads.py) ignores unknown fields and
+[`JobPayload`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/jobs/payloads.py) ignores unknown fields and
 `to_json()` excludes unset fields. Explicit defaults versus omitted defaults
 can therefore affect serialized job identity.
 
@@ -307,8 +307,9 @@ can therefore affect serialized job identity.
 | `GovInfoPackagePayload` | Collection/congress/measure type/package ID/URL/session/version, output root, optional target and replacement flag. |
 | `GovInfoBatchPayload` | List of independently durable package-job IDs. |
 | `ReconcilePayload` | Archive root, target index, report path, and preserve-raw flag. |
+| `CleanupRequest` | Idempotent request ID and optional successful analytics parent job ID; no arbitrary deletion paths or query payloads. |
 
-[`JobStore`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/jobs/store.py) uses SQLite through SQLAlchemy:
+[`JobStore`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/jobs/store.py) uses SQLite through SQLAlchemy:
 
 * `jobs`: primary `id`, kind, unique `idempotency_key`, JSON-text payload,
   status, attempts, last error, created/updated/started/finished timestamps.
@@ -317,13 +318,14 @@ can therefore affect serialized job identity.
   start/progress/completion timestamps, and last error. These are coverage
   observations, not proof that every expected search document exists.
 
-Kinds are ingest, index, GovInfo package/batch, and reconciliation. Statuses
+Kinds are ingest, index, GovInfo package/batch, reconciliation, topic training,
+member graph, perspectives and analytics cleanup. Statuses
 are queued/running/retrying/succeeded/failed/cancelled; coverage stages are
 discovery/hydration. `JobRow`, `CoverageRow`, and `PrunedJob` are TypedDicts,
 not Pydantic models. WAL mode, connection timeouts, and file locks coordinate
 ledger operations. Retention preserves coverage history after removing jobs.
 
-[`JobSubmitter.job_id()`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/workers/dispatch.py) uses
+[`JobSubmitter.job_id()`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/workers/dispatch.py) uses
 `{kind}:{first_24_hex_of_sha256(sorted_compact_payload_json)}`.
 `JobStore.create()` uses the supplied idempotency key as the job ID and
 insert-if-absent semantics; it does not overwrite an existing payload.
@@ -332,7 +334,7 @@ distinct from generic payload-hash submission.
 
 ## Archives, library, and GovInfo manifests
 
-[`SQLiteRecordArchive`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/ingest/archive.py) writes
+[`SQLiteRecordArchive`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/ingest/archive.py) writes
 `records.sqlite3`, table `records(resource, record_id, payload)`, with composite
 primary key and zlib-compressed JSON BLOB. Writes are insert-or-ignore:
 the first payload for an archive key wins, across attempts.
@@ -341,7 +343,7 @@ JSONL writer. A bill's introduced-date suffix can distinguish archived versions
 that eventually collapse to one canonical search ID.
 
 `LatestRecordArchive` uses the same layout but replaces payload on conflict.
-[`RecordLibrary.archive(label)`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/ingest/record_library.py) locates it
+[`RecordLibrary.archive(label)`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/ingest/record_library.py) locates it
 outside job directories. The ingest worker chooses `congress-{number}` or
 `all`, and writes only when `retain_records=True`. This is a latest-record
 library, not immutable source history.
@@ -354,7 +356,7 @@ error, captured_at)` in `quarantine.sqlite3`. Its failure key hashes resource,
 stable record identity, and error; repeated same-key failures keep the first
 compressed raw payload.
 
-[`GovInfoPackage`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/ingest/govinfo.py) is a frozen dataclass with
+[`GovInfoPackage`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/ingest/govinfo.py) is a frozen dataclass with
 package ID/collection/congress/measure type/URL/session/version code.
 `GovInfoCoverage` adds availability status/check time/error.
 `GovInfoManifestStore` has `govinfo_packages`, keyed by
@@ -364,13 +366,13 @@ The downloader also maintains `manifest.json`; neither is the job ledger.
 
 ## Stream, Voteview, and analytical documents
 
-[`StreamEntry`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/ingest/redis_stream.py) contains resource, JSON
+[`StreamEntry`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/ingest/redis_stream.py) contains resource, JSON
 record, and optional ingest metadata. Redis stores `resource` directly and
 record/metadata as JSON strings in `congress:ingest:{job_id}:{resource}`.
 Redis entry IDs are delivery IDs, not canonical document IDs. Repeated
 publication is possible; indexing uses document identity for convergence.
 
-[`voteview.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/ingest/voteview.py) defines validated `MemberRow`,
+[`voteview.py`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/ingest/voteview.py) defines validated `MemberRow`,
 `RollCallRow`, and `VoteRow` CSV boundaries, immutable `Member`/`CsvFile`,
 and a generic `CsvReader`. `RollCallDocument` is keyed by
 `rollcall:{congress}:{lowercase_chamber}:{roll_number}` and links a parseable
@@ -379,24 +381,35 @@ Bioguide IDs, not `member:` document IDs. Computed yea/nay counts, party
 majorities, split flag, and defector IDs accompany the vote metadata.
 The internal enum-keyed `positions` dictionary is excluded from serialization.
 
-[`EmbeddingRecord`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/store/embedding_store.py) contains document ID,
+[`EmbeddingRecord`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/store/embedding_store.py) contains document ID,
 model, content hash, float vector, and embedding timestamp; `SimilarDocument`
 and `PruneReport` describe search/prune results.
-`IndexOutcome` in [batch indexing](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/store/batch_indexing.py) reports
+`IndexOutcome` in [batch indexing](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/store/batch_indexing.py) reports
 indexed delivery count, batches, pending entries, stream length, status, and
 optional archive replay count, not a search-index unique-document count.
-[`JobResult`](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/workers/results.py) is a Pydantic task-return envelope
+[`JobResult`](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/workers/results.py) is a Pydantic task-return envelope
 with optional job/status/skipped/cancelled/deferred/index-job/resource/batch
 fields and allowed runner-specific extras. `RecoveryResult` and
-`RetentionResult` in [maintenance](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/workers/maintenance.py) summarize
+`RetentionResult` in [maintenance](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/workers/maintenance.py) summarize
 recovered IDs and pruned jobs/streams/archives/bytes/protected references.
 
 Analytical persistence is intentionally separate from API models:
-[topic rows](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/utils/topic_records.py),
-[perspective models](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/perspectives/models.py),
-[graph models](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/graph/models.py), and
-[metasubject models](https://github.com/hbeychaner/usa-congress-monitor/blob/3b96442115c49c2adf9ea4a4f3f882ce7ff39c99/cdm/utils/metasubjects.py) describe derived results.
+[topic rows](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/utils/topic_records.py),
+[perspective models](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/perspectives/models.py),
+[graph models](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/graph/models.py), and
+[metasubject models](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/utils/metasubjects.py) describe derived results.
 [Repositories](reference-indexing#analytical-storage-outside-the-resource-mappings)
 use model/build versions and kind discriminators to store/read them.
 Manual names use append-only `OverrideVersion` records, where null names are
 tombstones rather than deletion of history.
+
+Publication models retain one predecessor: `TopicPublicationPointer.previous`
+is a `CompletedTopicRun`; `GraphVersionPointer.previous` is a graph pointer with
+no nested predecessor; `PerspectivePublication.previous` is a complete snapshot
+for the same Congress with no nested predecessor. Atomic pointer/snapshot
+replacement keeps that bound independent of cleanup timing.
+[CleanupPlan](https://github.com/hbeychaner/usa-congress-monitor/blob/d14ee4e299ed62db24f6c354df1afb623a5f717e/cdm/topics/cleanup.py) records protected model IDs, exact
+generation deletions, owned model directories and cache-index UUIDs.
+`CleanupResult` records logical document deletions, removed model bytes and
+directories, and deleted cache indices; it does not claim immediate segment
+disk reclamation.
